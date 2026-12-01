@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Project Details</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
 <div th:if="${project == null}">
@@ -22,8 +23,12 @@
     <p th:text="${project.professor.username}"></p>
 </div>
 
-<a th:href="@{/home}">Home</a>
+<a class="button" th:href="@{/home}">
+    Home
+</a>
 
-<a th:href="@{/student/project/search}">Project Search</a>
+<a class="button" th:href="@{/student/project/search}">
+    Project Search
+</a>
 </body>
 </html>
