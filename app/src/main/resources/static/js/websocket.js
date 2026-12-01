@@ -100,9 +100,8 @@ function addProject(event) {
     const form = project.querySelector("form");
 
     if (form) {
-        form.action = form.action.replace(
-            "/0/join", `/${event.projectId}/join`
-        );
+        form.action = `/student/project/search/${event.projectId}/join`;
+        console.log("Join form action:", form.action);
     }
 
     // Add project to the list
