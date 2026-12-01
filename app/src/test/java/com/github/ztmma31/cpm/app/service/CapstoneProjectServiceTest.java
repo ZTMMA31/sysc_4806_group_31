@@ -3,6 +3,7 @@ package com.github.ztmma31.cpm.app.service;
 import com.github.ztmma31.cpm.app.entities.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +18,7 @@ class CapstoneProjectServiceTest {
     private ProfessorRepository professorRepository;
     private StudentRepository studentRepository;
     private CapstoneProjectService service;
+    private SimpMessagingTemplate template;
 
     private Professor professor;
     private CapstoneProject project;
@@ -25,11 +27,13 @@ class CapstoneProjectServiceTest {
     void setUp() {
         projectRepository = mock(CapstoneProjectRepository.class);
         professorRepository = mock(ProfessorRepository.class);
+        template = mock(SimpMessagingTemplate.class);
 
         service = new CapstoneProjectService(
             projectRepository,
             professorRepository,
-            studentRepository
+            studentRepository,
+            template
         );
 
         professor = mock(Professor.class);
