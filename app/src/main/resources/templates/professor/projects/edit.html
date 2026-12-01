@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Edit Project</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
     <h1>
@@ -33,15 +34,13 @@
             </textarea>
         </div>
         <br>
-        <button type="submit">
+        <button class="button" type="submit">
             Save Changes
         </button>
     </form>
     <br>
-    <a th:href="@{/professor/projects/{id}(id=${project.id})}">
-        <button>
-            Cancel
-        </button>
+    <a class="button" th:href="@{/professor/projects/{id}(id=${project.id})}">
+        Cancel
     </a>
 </body>
 </html>

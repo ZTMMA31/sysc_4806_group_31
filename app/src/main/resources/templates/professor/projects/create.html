@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Create Project</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
     <h1>
@@ -26,13 +27,13 @@
                     name="description" required></textarea>
         </div>
         <br>
-        <button type="submit">
+        <button class="button" type="submit">
             Create Project
         </button>
     </form>
     <br>
-    <a th:href="@{/professor/projects}">
-        <button>Cancel</button>
+    <a class="button" th:href="@{/professor/projects}">
+        Cancel
     </a>
 </body>
 </html>

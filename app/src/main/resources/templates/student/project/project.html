@@ -5,6 +5,7 @@
     <title>Project Details</title>
     <script th:src="@{/js/stomp.umd.min.js}"></script>
     <script th:src="@{/js/websocket.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
 <div id="no-registered-project"
@@ -29,8 +30,13 @@
     <p class="project-professor"
        th:text="${project.professor.username}"></p>
 </div>
-<a th:href="@{/home}">Home</a>
 
-<a th:href="@{/student/project/search}">Project Search</a>
+<a class="button" th:href="@{/home}">
+    Home
+</a>
+
+<a class="button" th:href="@{/student/project/search}">
+    Project Search
+</a>
 </body>
 </html>
