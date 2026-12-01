@@ -1,7 +1,10 @@
 package com.github.ztmma31.cpm.app.service;
 
+import com.github.ztmma31.cpm.app.dto.ProjectAction;
+import com.github.ztmma31.cpm.app.dto.ProjectEvent;
 import com.github.ztmma31.cpm.app.entities.*;
 import org.springframework.stereotype.Service;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -12,11 +15,13 @@ public class CapstoneProjectService {
     private final CapstoneProjectRepository projectRepository;
     private final ProfessorRepository professorRepository;
     private final StudentRepository studentRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public CapstoneProjectService(CapstoneProjectRepository projectRepository, ProfessorRepository professorRepository, StudentRepository studentRepository) {
+    public CapstoneProjectService(CapstoneProjectRepository projectRepository, ProfessorRepository professorRepository, StudentRepository studentRepository, SimpMessagingTemplate messagingTemplate) {
         this.projectRepository = projectRepository;
         this.professorRepository = professorRepository;
         this.studentRepository = studentRepository;
+        this.messagingTemplate = messagingTemplate;
     }
 
 
@@ -43,7 +48,11 @@ public class CapstoneProjectService {
         project.setDescription(description);
         project.setProfessor(professor);
 
-        return projectRepository.save(project);
+        CapstoneProject savedProject = projectRepository.save(project);
+
+        publishProjectEvent(savedProject, ProjectAction.CREATED);
+
+        return savedProject;
     }
 
     public List<CapstoneProject> getProjectsByProfessor(String username) {
@@ -76,7 +85,11 @@ public class CapstoneProjectService {
         project.setTitle(title);
         project.setDescription(description);
 
-        return projectRepository.save(project);
+        CapstoneProject savedProject = projectRepository.save(project);
+
+        publishProjectEvent(savedProject, ProjectAction.UPDATED);
+
+        return savedProject;
     }
 
     public void deleteProject(Long id, String username) {
@@ -84,6 +97,8 @@ public class CapstoneProjectService {
         CapstoneProject project = getProject(id, username);
 
         projectRepository.delete(project);
+
+        publishProjectEvent(project, ProjectAction.DELETED);
     }
 
     public void removeStudentFromProject(Long projectId, int studentId, String professorUsername) {
@@ -97,5 +112,11 @@ public class CapstoneProjectService {
 
         student.removeProject();
         studentRepository.save(student);
+    }
+
+    private void publishProjectEvent(CapstoneProject project, ProjectAction action) {
+        ProjectEvent event = new ProjectEvent(project.getId(), action, project.getTitle(), project.getDescription(), project.getProfessor().getUsername());
+
+        messagingTemplate.convertAndSend("/topic/projects", event);
     }
 }

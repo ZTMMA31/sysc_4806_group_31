@@ -39,6 +39,7 @@ dependencies {
     // Web and UI
     implementation(libs.spring.boot.starter.thymeleaf)
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.websocket)
 
     // Validation for MVC and APIs
     implementation(libs.spring.boot.starter.validation)

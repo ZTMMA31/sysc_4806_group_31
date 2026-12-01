@@ -3,25 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <title>Project Details</title>
+    <script th:src="@{/js/stomp.umd.min.js}"></script>
+    <script th:src="@{/js/websocket.js}"></script>
 </head>
 <body>
-<div th:if="${project == null}">
+<div id="no-registered-project"
+     th:hidden="${project != null}">
     You are not registered in a project.
 </div>
 
-<div th:unless="${project == null}">
-    <h1 th:text="${project.title}">Project Title</h1>
+<div th:unless="${project == null}"
+     th:id="|project-${project.id}|">
+
+    <h1 class="project-title"
+        th:text="${project.title}">Project Title</h1>
 
     <h2>Status</h2>
     <p>Registered</p>
 
     <h2>Description</h2>
-    <p th:text="${project.description}"></p>
+    <p class="project-description"
+       th:text="${project.description}"></p>
 
     <h2>Professor</h2>
-    <p th:text="${project.professor.username}"></p>
+    <p class="project-professor"
+       th:text="${project.professor.username}"></p>
 </div>
-
 <a th:href="@{/home}">Home</a>
 
 <a th:href="@{/student/project/search}">Project Search</a>
