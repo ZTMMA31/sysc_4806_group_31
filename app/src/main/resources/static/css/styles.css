@@ -1,0 +1,47 @@
+/* shared colors */
+:root {
+    --color-accent: #1556a0;
+    --color-accent-hover: #0c3b70;
+    --color-danger: #a4262c;
+    --color-danger-hover: #761b20;
+    --color-focus: #e5a000;
+    --color-button-text: #fff;
+}
+
+/* things that should look like buttons */
+.button {
+    display: inline-block;
+    box-sizing: border-box;
+    margin: 0.25rem 0.25rem 0.25rem 0;
+    padding: 0.5rem 0.85rem;
+
+    border: 1px solid var(--color-accent);
+    border-radius: 4px;
+
+    background: var(--color-accent);
+    color: var(--color-button-text);
+
+    font: inherit;
+
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.button:hover {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+}
+
+/* .danger can be combined on-top of .button */
+.danger {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+}
+
+.danger:hover {
+    border-color: var(--color-danger-hover);
+    background: var(--color-danger-hover);
+}

@@ -3,20 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <title>My Projects</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
     <h1>
         My Projects
     </h1>
-    <a th:href="@{/home}">
-        <button>
-            Home
-        </button>
+    <a class="button" th:href="@{/home}">
+        Home
     </a>
-    <a th:href="@{/professor/projects/new}">
-        <button>
-            Create Project
-        </button>
+    <a class="button" th:href="@{/professor/projects/new}">
+        Create Project
     </a>
     <p th:if="${#lists.isEmpty(projects)}">
         You have no projects.
@@ -37,15 +34,11 @@
             <tr th:each="project : ${projects}">
                 <td th:text="${project.title}"></td>
                 <td>
-                    <a th:href="@{/professor/projects/{id}(id=${project.id})}">
-                        <button>
-                            View
-                        </button>
+                    <a class="button" th:href="@{/professor/projects/{id}(id=${project.id})}">
+                        View
                     </a>
-                    <a th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
-                        <button>
-                            Edit
-                        </button>
+                    <a class="button" th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
+                        Edit
                     </a>
                 </td>
             </tr>

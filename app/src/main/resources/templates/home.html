@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Home</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
     <h1>
@@ -15,15 +16,11 @@
         <h2>
             Professor Dashboard
         </h2>
-        <a th:href="@{/professor/projects}">
-            <button>
-                My Projects
-            </button>
+        <a class="button" th:href="@{/professor/projects}">
+            My Projects
         </a>
-        <a th:href="@{/professor/projects/new}">
-            <button>
-                Create Project
-            </button>
+        <a class="button" th:href="@{/professor/projects/new}">
+            Create Project
         </a>
     </div>
     <div th:if="${role == 'STUDENT'}">
@@ -31,17 +28,17 @@
             Student Dashboard
         </h2>
 
-        <a th:href="@{/student/project}">
-            <button>My Project</button>
+        <a class="button" th:href="@{/student/project}">
+            My Project
         </a>
 
-        <a th:href="@{/student/project/search}">
-            <button>Project Search</button>
+        <a class="button" th:href="@{/student/project/search}">
+            Project Search
         </a>
     </div>
     <br>
     <form th:action="@{/logout}" method="post">
-        <button type="submit">
+        <button class="button" type="submit">
             Log out
         </button>
     </form>
