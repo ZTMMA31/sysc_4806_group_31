@@ -15,6 +15,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         // Spring's broker sends messages addressed to /topic STOMP destinations to clients
         // that are subscribed to those destinations (e.g. /topic/projects)
         config.enableSimpleBroker("/topic");
+        // Messages clients send to /app STOMP destinations are routed to server handlers annotated with @MessageMapping
         config.setApplicationDestinationPrefixes("/app");
     }
 
