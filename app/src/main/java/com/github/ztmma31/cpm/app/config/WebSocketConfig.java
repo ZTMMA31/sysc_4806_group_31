@@ -21,6 +21,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
+        // Clients establish the WebSocket connection at the /ws HTTP/HTTPS endpoint. See the websocket.js file.
         registry.addEndpoint("/ws");
     }
 }
