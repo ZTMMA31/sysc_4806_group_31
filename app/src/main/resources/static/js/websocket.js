@@ -41,7 +41,7 @@ function removeProject(event) {
     }
 
     const noRegisteredProject =
-        document.getElementById("no-registered-project");
+        document.getElementById("no-registered-project-msg");
 
     if (noRegisteredProject) {
         noRegisteredProject.hidden = false;
