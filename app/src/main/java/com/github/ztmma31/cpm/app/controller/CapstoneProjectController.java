@@ -1,12 +1,16 @@
 package com.github.ztmma31.cpm.app.controller;
 
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.service.CapstoneProjectService;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.security.Principal;
+import java.util.Set;
 
 @Controller
 @RequestMapping("/professor/projects")
@@ -32,8 +36,10 @@ public class CapstoneProjectController {
 
     // Display the project creation form
     @GetMapping("/new")
-    public String createProjectForm() {
+    public String createProjectForm(Model model) {
         logger.info("CapstoneProjectController GET on /professor/projects/new");
+
+        model.addAttribute("allPrograms", Program.values());
 
         return "professor/projects/create";
     }
@@ -43,6 +49,8 @@ public class CapstoneProjectController {
     public String createProject(
         @RequestParam String title,
         @RequestParam String description,
+        @RequestParam @NotEmpty Set<Program> allowedPrograms,
+        @RequestParam @Positive int maxStudents,
         Principal principal) {
 
         logger.info("CapstoneProjectController POST on /professor/projects");
@@ -51,8 +59,8 @@ public class CapstoneProjectController {
         logger.info("    Professor: {}", principal.getName());
 
         projectService.createProject(
-            title, description, principal.getName());
-        
+            title, description, principal.getName(), allowedPrograms, maxStudents );
+
         logger.info("CapstoneProjectController STATUS new project created for professor {}", principal.getName());
         logger.info("CapstoneProjectController REDIRECT to /professor/projects");
 
@@ -88,6 +96,8 @@ public class CapstoneProjectController {
         model.addAttribute("project",
             projectService.getProject(id, principal.getName()));
 
+        model.addAttribute("allPrograms", Program.values());
+
         return "professor/projects/edit";
     }
 
@@ -97,8 +107,10 @@ public class CapstoneProjectController {
         @PathVariable Long id,
         @RequestParam String title,
         @RequestParam String description,
+        @RequestParam @NotEmpty Set<Program> allowedPrograms,
+        @RequestParam @Positive int maxStudents,
         Principal principal) {
-        
+
         logger.info("CapstoneProjectController POST on /professor/projects/{}/edit", id);
         logger.info("    Project ID: {}", id);
         logger.info("    Title: {}", title);
@@ -106,7 +118,7 @@ public class CapstoneProjectController {
         logger.info("    Professor: {}", principal.getName());
 
         projectService.updateProject(
-            id, title, description, principal.getName());
+            id, title, description, principal.getName(), allowedPrograms, maxStudents );
 
         logger.info("CapstoneProjectController STATUS project {} updated for professor {}", id, principal.getName());
         logger.info("CapstoneProjectController REDIRECT to /professor/projects");

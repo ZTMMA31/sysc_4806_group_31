@@ -1,13 +1,14 @@
 package com.github.ztmma31.cpm.app.service;
 
-import com.github.ztmma31.cpm.app.dto.ProjectAction;
-import com.github.ztmma31.cpm.app.dto.ProjectEvent;
+import com.github.ztmma31.cpm.app.dto.websocket.ProjectAction;
+import com.github.ztmma31.cpm.app.dto.websocket.ProjectEvent;
 import com.github.ztmma31.cpm.app.entities.*;
 import org.springframework.stereotype.Service;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 @Service
 public class CapstoneProjectService {
@@ -36,7 +37,12 @@ public class CapstoneProjectService {
      * @throws NoSuchElementException if the professor does not exist
      */
     public CapstoneProject createProject(
-        String title, String description, String username) {
+        String title,
+        String description,
+        String username,
+        Set<Program> allowedPrograms,
+        int maxStudents
+    ) {
 
         Professor professor = professorRepository
             .findByUsername(username)
@@ -47,6 +53,8 @@ public class CapstoneProjectService {
         project.setTitle(title);
         project.setDescription(description);
         project.setProfessor(professor);
+        project.setAllowedPrograms(allowedPrograms);
+        project.setMaxStudents(maxStudents);
 
         CapstoneProject savedProject = projectRepository.save(project);
 
@@ -78,12 +86,20 @@ public class CapstoneProjectService {
     }
 
     public CapstoneProject updateProject(
-        Long id, String title, String description, String username) {
+        Long id,
+        String title,
+        String description,
+        String username,
+        Set<Program> allowedPrograms,
+        int maxStudents
+    ) {
 
         CapstoneProject project = getProject(id, username);
 
         project.setTitle(title);
         project.setDescription(description);
+        project.setAllowedPrograms(allowedPrograms);
+        project.setMaxStudents(maxStudents);
 
         CapstoneProject savedProject = projectRepository.save(project);
 
@@ -115,7 +131,20 @@ public class CapstoneProjectService {
     }
 
     private void publishProjectEvent(CapstoneProject project, ProjectAction action) {
-        ProjectEvent event = new ProjectEvent(project.getId(), action, project.getTitle(), project.getDescription(), project.getProfessor().getUsername());
+
+        List<String> allowedPrograms = project.getAllowedPrograms().stream()
+            .map(Program::getDisplayName)
+            .toList();
+
+        ProjectEvent event = new ProjectEvent(
+            project.getId(),
+            action,
+            project.getTitle(),
+            project.getDescription(),
+            project.getProfessor().getUsername(),
+            allowedPrograms,
+            project.getMaxStudents()
+        );
 
         messagingTemplate.convertAndSend("/topic/projects", event);
     }

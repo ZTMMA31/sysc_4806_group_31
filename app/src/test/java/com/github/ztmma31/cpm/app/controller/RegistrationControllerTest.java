@@ -2,6 +2,7 @@ package com.github.ztmma31.cpm.app.controller;
 
 import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -101,7 +102,8 @@ class RegistrationControllerTest {
                 .with(csrf())
                 .param("username", username)
                 .param("password", "original-password")
-                .param("userType", userTypeName))
+                .param("userType", userTypeName)
+                .param("program", Program.SOFT_ENG.getInternalName()))
             .andExpect(status().is3xxRedirection());
 
         // Store the result for later comparison
@@ -117,7 +119,8 @@ class RegistrationControllerTest {
                 .with(csrf())
                 .param("username", username)
                 .param("password", "replacement-password")
-                .param("userType", userTypeName))
+                .param("userType", userTypeName)
+                .param("program", Program.SOFT_ENG.getInternalName()))
             .andExpect(status().isConflict())
             .andExpect(view().name("registration"))
             .andExpect(content().string(containsString("Username is already registered.")));

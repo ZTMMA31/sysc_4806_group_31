@@ -12,3 +12,9 @@ spring:
     database-platform: org.hibernate.community.dialect.SQLiteDialect
     hibernate:
       ddl-auto: create-drop
+    properties:
+      hibernate:
+        # This is currently required so that the ID column ALWAYS comes first in the table.
+        # Otherwise, a different `integer` column could come first, leading to an issue with Hibernate and the SQLiteDialect
+        # where the ID column doesn't have an explicit type, resulting in it not being associated with SQLite's `rowid`.
+        column_ordering_strategy: legacy

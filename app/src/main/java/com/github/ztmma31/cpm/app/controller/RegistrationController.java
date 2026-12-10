@@ -4,6 +4,7 @@ import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.dto.RegistrationForm;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import com.github.ztmma31.cpm.app.entities.UserRepository;
@@ -46,6 +47,8 @@ public class RegistrationController {
         // Replace with User.values() once coordinator is implemented
         model.addAttribute("userTypes", Set.of(UserType.STUDENT, UserType.PROFESSOR));
 
+        model.addAttribute("programs", Program.values());
+
         return "registration";
     }
 
@@ -81,6 +84,16 @@ public class RegistrationController {
                 Student student = new Student();
                 student.setUsername(username);
                 student.setPassword(encodedPassword);
+
+                Program program = form.getProgram();
+                // Need to perform validation only for students
+                if (program == null) {
+                    bindingResult.rejectValue("program", "missingProgram", "Program is required for students.");
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    return "registration";
+                }
+
+                student.setProgram(program);
 
                 studentRepository.save(student);
             }

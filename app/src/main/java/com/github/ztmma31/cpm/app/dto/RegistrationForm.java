@@ -1,6 +1,7 @@
 package com.github.ztmma31.cpm.app.dto;
 
 import com.github.ztmma31.cpm.app.UserType;
+import com.github.ztmma31.cpm.app.entities.Program;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -18,5 +19,8 @@ public class RegistrationForm {
 
     @NotNull
     private UserType userType;
+
+    /// Program, if the user being registered is a student.
+    private Program program;
 }
 
