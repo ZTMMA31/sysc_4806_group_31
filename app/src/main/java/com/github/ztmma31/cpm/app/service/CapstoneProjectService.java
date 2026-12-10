@@ -116,6 +116,22 @@ public class CapstoneProjectService {
         publishProjectEvent(project, ProjectAction.DELETED);
     }
 
+    public void archiveProject(Long id, String username){
+        CapstoneProject project = getProject(id, username);
+
+        project.archive();
+
+        if (project.isArchived()) {
+            for (Student s : project.getStudents()) {
+                s.removeProject();
+            }
+            project.getStudents().clear();
+        }
+
+        projectRepository.save(project);
+        publishProjectEvent(project, project.isArchived() ? ProjectAction.ARCHIVED : ProjectAction.UNARCHIVED);
+    }
+
     public void removeStudentFromProject(Long projectId, int studentId, String professorUsername) {
         CapstoneProject project = getProject(projectId, professorUsername);
 

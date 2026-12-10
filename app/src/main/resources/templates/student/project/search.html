@@ -28,7 +28,8 @@
 
     <!-- For each available project -->
     <section th:each="availableProject : ${projects}"
-             th:id="|project-${availableProject.id}|">
+             th:id="|project-${availableProject.id}|"
+             th:if="${!availableProject.archived}">
 
         <!-- Information -->
         <h2 class="project-title"
