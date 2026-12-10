@@ -6,8 +6,10 @@ import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
+import com.github.ztmma31.cpm.app.entities.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,22 +18,15 @@ import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@RequiredArgsConstructor
 @Controller
 public class RegistrationController {
+    private static final Logger logger = LoggerFactory.getLogger(RegistrationController.class);
+
+    private final UserRepository userRepository;
     private final StudentRepository studentRepository;
     private final ProfessorRepository professorRepository;
     private final PasswordEncoder passwordEncoder;
-    private static final Logger logger = LoggerFactory.getLogger(RegistrationController.class);
-
-    public RegistrationController(
-        StudentRepository studentRepository,
-        ProfessorRepository professorRepository,
-        PasswordEncoder passwordEncoder
-    ) {
-        this.studentRepository = studentRepository;
-        this.professorRepository = professorRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @GetMapping("/register")
     public String showRegistration(Model model) {
@@ -90,8 +85,7 @@ public class RegistrationController {
     }
 
     private boolean anyUserExistsWithUsername(String username) {
-        return studentRepository.findByUsername(username).isPresent() ||
-               professorRepository.findByUsername(username).isPresent();
+        return userRepository.findByUsername(username).isPresent();
     }
 
 }

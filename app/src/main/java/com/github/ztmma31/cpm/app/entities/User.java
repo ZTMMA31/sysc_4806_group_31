@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.entities;
 
+import com.github.ztmma31.cpm.app.UserType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -29,4 +30,5 @@ public abstract class User {
     @ToString.Exclude
     private String password;
 
+    public abstract UserType getUserType();
 }
