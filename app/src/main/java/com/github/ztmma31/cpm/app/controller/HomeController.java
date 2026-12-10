@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.controller;
 
+import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.User;
 import com.github.ztmma31.cpm.app.entities.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,13 +37,13 @@ public class HomeController {
 
         // Attributes for templating
         String username = user.getUsername();
-        String type = user.getUserType().getInternalName();
+        UserType type = user.getUserType();
 
         model.addAttribute("name", username);
         model.addAttribute("role", type);
 
         logger.info("    Username: {}", username);
-        logger.info("    Type: {}", type);
+        logger.info("    Type: {}", type.getInternalName());
 
         return "home";
     }
