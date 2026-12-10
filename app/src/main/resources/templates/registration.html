@@ -14,10 +14,10 @@
         method="post">
 
         <div>
-            <label for="userType">
+            <label for="user-type">
                 User Type
             </label>
-            <select id="userType" name="userType" required>
+            <select id="user-type" name="userType" required>
                 <option th:each="userType : ${userTypes}"
                         th:value="${userType.getInternalName()}"
                         th:text="${userType.getDisplayName()}">
@@ -54,9 +54,37 @@
         </div>
         <br>
 
+        <div id="program-selection-field" >
+            <label for="program">
+                Program
+            </label>
+            <select id="program" name="program" required>
+                <option th:each="program : ${programs}"
+                        th:value="${program.getInternalName()}"
+                        th:text="${program.getDisplayName()}">
+                </option>
+            </select>
+        </div>
+        <br>
+
         <button class="button" type="submit">
             Register
         </button>
     </form>
 </body>
+
+<script>
+    const userTypeSelection = document.getElementById('user-type');
+    const target = document.getElementById('program-selection-field');
+
+    // Hide the program selection field if not a student
+    function updateProgramSelectionVisibility() {
+        target.hidden = userTypeSelection.value !== "STUDENT";
+    }
+    userTypeSelection.addEventListener('change', updateProgramSelectionVisibility);
+    // Invoke once on load
+    updateProgramSelectionVisibility();
+
+</script>
+
 </html>
