@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -94,6 +95,12 @@ public class CapstoneProjectService {
         }
 
         return project;
+    }
+
+    /// Gets the whole report file
+    @Transactional(readOnly = true)
+    public Optional<ReportFile> getReportFile(Long id, String expectedProfessorUsername) {
+        return Optional.ofNullable(getProject(id, expectedProfessorUsername).getReport());
     }
 
     public CapstoneProject updateProject(

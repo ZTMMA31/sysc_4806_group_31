@@ -1,16 +1,22 @@
 package com.github.ztmma31.cpm.app.controller;
 
 import com.github.ztmma31.cpm.app.entities.Program;
+import com.github.ztmma31.cpm.app.entities.ReportFile;
 import com.github.ztmma31.cpm.app.service.CapstoneProjectService;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Positive;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -85,6 +91,21 @@ public class CapstoneProjectController {
             projectService.getProject(id, principal.getName()));
 
         return "professor/projects/details";
+    }
+
+    @GetMapping("/{id}/report")
+    public ResponseEntity<byte[]> downloadReport(@PathVariable Long id, Principal principal) {
+        var reportFileOpt = projectService.getReportFile(id, principal.getName());
+        if (reportFileOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ReportFile reportFile = reportFileOpt.get();
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment() // tell browser to download
+                .filename(reportFile.getName(), StandardCharsets.UTF_8).build().toString()) // name
+            .contentType(MediaType.APPLICATION_OCTET_STREAM) // any file type
+            .body(reportFile.getFile());
     }
 
     // Display the project editing form

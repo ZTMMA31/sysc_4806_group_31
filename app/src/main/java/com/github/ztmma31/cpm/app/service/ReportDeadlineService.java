@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ReportDeadlineService {
@@ -17,6 +18,10 @@ public class ReportDeadlineService {
     public ReportDeadlineService(ReportDeadlineRepository deadlines) { this.deadlines = deadlines; }
 
     public List<ReportDeadline> getAllDeadlines() { return deadlines.findAllByOrderByDueDateAsc(); }
+
+    public Optional<ReportDeadline> getEarliestDeadline() {
+        return deadlines.findAllByOrderByDueDateAsc().stream().findFirst();
+    }
 
     // Creates a global deadline, or updates the existing deadline with the same report name
     @Transactional
