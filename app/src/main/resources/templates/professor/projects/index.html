@@ -40,6 +40,17 @@
                     <a class="button" th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
                         Edit
                     </a>
+                    <form th:if="${!project.archived}"
+                        th:action="@{/professor/projects/{id}/archive(id=${project.id})}"
+                        method="post">
+                        <button type="submit" class="button">Archive</button>
+                    </form>
+                    <form th:if="${project.archived}"
+                        th:action="@{/professor/projects/{id}/archive(id=${project.id})}"
+                        method="post">
+                        <button type="submit" class="button">Unarchive</button>
+                    </form>
+                    
                 </td>
             </tr>
         </tbody>

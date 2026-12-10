@@ -144,6 +144,17 @@ public class CapstoneProjectController {
         return "redirect:/professor/projects";
     }
 
+    @PostMapping("/{id}/archive")
+    public String archiveProject(@PathVariable Long id, Principal principal){
+        logger.info("CapstoneProjectController POST on /professor/projects/{}/archive", id);
+        logger.info("    Project ID: {}", id);
+        logger.info("    Professor: {}", principal.getName());
+
+        projectService.archiveProject(id, principal.getName());
+
+        return "redirect:/professor/projects";
+    }
+
     @PostMapping ("/{projectId}/students/{studentId}/remove")
     public String removeStudentFromProject(@PathVariable Long projectId, @PathVariable int studentId, Principal principal) {
         logger.info("CapstoneProjectController POST on /professor/projects/{}/students/{}/remove", projectId, studentId);

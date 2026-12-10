@@ -40,6 +40,9 @@ public class CapstoneProject {
     /// The description of the 4th year project topic, containing the bulk of the text.
     private String description;
 
+    // status to check if a capstone project has been archived
+    private boolean archived = false;
+
     /// Students must be in one of these programs to apply for the project.
     @ElementCollection(targetClass = Program.class)
     @Enumerated(EnumType.STRING) // Don't mess up the database if the enum order changes
@@ -82,5 +85,10 @@ public class CapstoneProject {
     public void removeStudent(Student student)
     {
         students.remove(student);
+    }
+
+    public void archive()
+    {
+        archived = !archived;
     }
 }

@@ -34,13 +34,13 @@ public class CurrentUserService {
 
     // The logged-in student, or empty if the user is not logged in/not a student
     public Optional<Student> findStudent(Authentication auth) {
-        if (!isLoggedInWithAuthority(auth, UserType.STUDENT.getInternalName())) { return Optional.empty(); }
+        if (!isLoggedInWithAuthority(auth, "ROLE_" + UserType.STUDENT.getInternalName())) { return Optional.empty(); }
         return students.findByUsername(auth.getName());
     }
 
     // The logged-in professor, or empty if the user is not logged in/not a professor
     public Optional<Professor> findProfessor(Authentication auth) {
-        if (!isLoggedInWithAuthority(auth, UserType.PROFESSOR.getInternalName())) { return Optional.empty(); }
+        if (!isLoggedInWithAuthority(auth, "ROLE_" + UserType.PROFESSOR.getInternalName())) { return Optional.empty(); }
         return professors.findByUsername(auth.getName());
     }
 

@@ -26,7 +26,10 @@
                 <a class="button" th:href="@{/professor/projects/new}">
                     Create Project
                 </a>
-            </div>
+                <a class="button" th:href="@{/availability}">
+            My Availability
+        </a>
+    </div>
             <div th:if="${role == role.STUDENT}">
                 <h2>
                     Student Dashboard
@@ -39,7 +42,19 @@
                 <a class="button" th:href="@{/student/project/search}">
                     Project Search
                 </a>
-            </div>
+        
+        <a class="button" th:href="@{/student/reminders}">
+            My Reminders
+        </a>
+    </div>
+    <div th:if="${role == role.COORDINATOR}">
+        <h2>
+            Coordinator Dashboard
+        </h2>
+        <a class="button" th:href="@{/coordinator/students}">
+            Students Without a Project
+        </a>
+    </div>
             <br>
             <form th:action="@{/logout}" method="post">
                 <button class="button" type="submit">

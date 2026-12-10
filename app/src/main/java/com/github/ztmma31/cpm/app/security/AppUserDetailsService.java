@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-/** Loads a login account from the student or professor table. */
+/** Loads a login account from the student, professor table or coordinator table. */
 @AllArgsConstructor
 @Service
 public class AppUserDetailsService implements UserDetailsService {

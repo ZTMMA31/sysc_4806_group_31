@@ -26,6 +26,15 @@ const stompClient = new StompJs.Client({
                 case "DELETED":
                     removeProject(event);
                     break;
+
+                case "ARCHIVED":
+                    archiveProject(event);
+                    break;
+
+                case "UNARCHIVED":
+                    addProject(event);
+                    break;
+                    
             }
         });
     }
@@ -46,6 +55,26 @@ function removeProject(event) {
 
     if (noRegisteredProject) {
         noRegisteredProject.hidden = false;
+    }
+
+    // search.html: Update the empty project list message.
+    updateEmptyProjectStatus();
+}
+
+function archiveProject(event){
+    const project = document.getElementById(
+    `project-${event.projectId}`
+    );
+    if (project){
+        project.remove();
+
+        // inside this block only targets the project that was archived, no visual errors.
+        const noRegisteredProject =
+            document.getElementById("no-registered-project-msg");
+
+        if (noRegisteredProject) {
+            noRegisteredProject.hidden = false;
+        }
     }
 
     // search.html: Update the empty project list message.

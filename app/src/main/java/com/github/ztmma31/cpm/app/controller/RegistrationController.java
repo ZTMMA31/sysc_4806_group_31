@@ -2,6 +2,8 @@ package com.github.ztmma31.cpm.app.controller;
 
 import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.dto.RegistrationForm;
+import com.github.ztmma31.cpm.app.entities.Coordinator;
+import com.github.ztmma31.cpm.app.entities.CoordinatorRepository;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 import com.github.ztmma31.cpm.app.entities.Program;
@@ -33,6 +35,7 @@ public class RegistrationController {
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
     private final ProfessorRepository professorRepository;
+    private final CoordinatorRepository coordinatorRepository;
     private final PasswordEncoder passwordEncoder;
 
     @GetMapping("/register")
@@ -45,7 +48,7 @@ public class RegistrationController {
         );
 
         // Replace with User.values() once coordinator is implemented
-        model.addAttribute("userTypes", Set.of(UserType.STUDENT, UserType.PROFESSOR));
+        model.addAttribute("userTypes", Set.of(UserType.STUDENT, UserType.PROFESSOR, UserType.COORDINATOR));
 
         model.addAttribute("programs", Program.values());
 
@@ -78,28 +81,32 @@ public class RegistrationController {
             return "registration";
         }
 
+        if (form.getUserType() == UserType.STUDENT && form.getProgram() == null) {
+            bindingResult.rejectValue("program", "required", "Please select your engineering program.");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return "registration";
+        }
+
         String encodedPassword = passwordEncoder.encode(form.getPassword());
         switch (form.getUserType()) {
             case STUDENT -> {
                 Student student = new Student();
                 student.setUsername(username);
                 student.setPassword(encodedPassword);
-
-                Program program = form.getProgram();
-                // Need to perform validation only for students
-                if (program == null) {
-                    bindingResult.rejectValue("program", "missingProgram", "Program is required for students.");
-                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                    return "registration";
-                }
-
-                student.setProgram(program);
+                student.setProgram(form.getProgram());
 
                 studentRepository.save(student);
             }
             case PROFESSOR -> {
                 Professor professor = Professor.of(username, encodedPassword);
                 professorRepository.save(professor);
+            }
+            case COORDINATOR -> {
+                Coordinator coordinator = new Coordinator();
+                coordinator.setUsername(username);
+                coordinator.setPassword(encodedPassword);
+
+                coordinatorRepository.save(coordinator);
             }
             default -> throw new ResponseStatusException(
                 HttpStatus.NOT_IMPLEMENTED, "User type not implemented: " + form.getUserType().getDisplayName());
