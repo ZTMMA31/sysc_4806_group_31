@@ -6,66 +6,72 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-    <h1>
-        Edit Project
-    </h1>
-    <form th:action="@{/professor/projects/{id}/edit(id=${project.id})}" method="post">
-        <div>
-            <label for="title">
-                Title
-            </label>
-            <br>
-            <input type="text"
-                id="title"
-                name="title"
-                th:value="${project.title}"
-                required>
-        </div>
-        <br>
+    <div class="title_block">
+        <h1>
+            Edit Project
+        </h1>
+    </div>
+    <div class="main">
+        <div class="content-area">
+            <form th:action="@{/professor/projects/{id}/edit(id=${project.id})}" method="post">
+                <div>
+                    <label class="label_text" for="title">
+                        Title
+                    </label>
+                    <br>
+                    <input class="input_box" type="text"
+                        id="title"
+                        name="title"
+                        th:value="${project.title}"
+                        required>
+                </div>
+                <br>
 
-        <div>
-            <label for="description">
-                Description
-            </label>
-            <br>
-            <textarea id="description"
-                    name="description"
-                    th:text="${project.description}"
-                    required>
-            </textarea>
-        </div>
-        <br>
+                <div>
+                    <label class="label_text" for="description">
+                        Description
+                    </label>
+                    <br>
+                    <textarea class="input_box" id="description"
+                            name="description"
+                            th:text="${project.description}"
+                            required>
+                    </textarea>
+                </div>
+                <br>
 
-        <div>
-            <label for="maxStudents">
-                Maximum Number of Students
-            </label>
-            <br>
-            <input type="number" step="1" id="maxStudents" name="maxStudents" min="1" required>
-        </div>
-        <br>
+                <div>
+                    <label class="label_text" for="maxStudents">
+                        Maximum Number of Students
+                    </label>
+                    <br>
+                    <input class="input_box" type="number" step="1" id="maxStudents" name="maxStudents" min="1" required>
+                </div>
+                <br>
 
-        <div>
-            <label for="allowedPrograms">
-                Allowed Programs
-            </label>
-            <br>
-            <select id="allowedPrograms" name="allowedPrograms" multiple required>
-                <option th:each="program : ${allPrograms}"
-                        th:value="${program.getInternalName()}"
-                        th:text="${program.getDisplayName()}">
-                </option>
-            </select>
-        </div>
-        <br>
+                <div>
+                    <label class="label_text" for="allowedPrograms">
+                        Allowed Programs
+                    </label>
+                    <br>
+                    <select class="input_box" id="allowedPrograms" name="allowedPrograms" multiple required>
+                        <option class="input_box" th:each="program : ${allPrograms}"
+                                th:value="${program.getInternalName()}"
+                                th:text="${program.getDisplayName()}">
+                        </option>
+                    </select>
+                </div>
+                <br>
 
-        <button class="button" type="submit">
-            Save Changes
-        </button>
-    </form>
-    <br>
-    <a class="button" th:href="@{/professor/projects/{id}(id=${project.id})}">
-        Cancel
-    </a>
+                <button class="button" type="submit">
+                    Save Changes
+                </button>
+            </form>
+            <br>
+            <a class="button" th:href="@{/professor/projects/{id}(id=${project.id})}">
+                Cancel
+            </a>
+        </div>
+    </div>
 </body>
 </html>

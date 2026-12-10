@@ -16,7 +16,7 @@
             <form th:action="@{/register}"
                 th:object="${registrationForm}"
                 method="post">
-
+                <!--/* No support for names yet
                 <div>
                     <label class="label_text" for="user-type">
                         User Type
@@ -29,7 +29,7 @@
                     </select>
                 </div>
                 <br>
-
+                */-->
                 <div>
                     <label class="label_text" for="username">
                         Username
@@ -71,12 +71,12 @@
                 </div>
                 <br>
         <div>
-            <label for="userType">Register as:</label>
+            <label class="label_text" for="userType">Register as:</label>
 
-            <select id="userType" th:field="*{userType}">
-                <option value="STUDENT">Student</option>
-                <option value="PROFESSOR">Professor</option>
-                <option value="COORDINATOR">Coordinator</option>
+            <select class="input_box" id="userType" th:field="*{userType}">
+                <option class="input_box" value="STUDENT">Student</option>
+                <option class="input_box" value="PROFESSOR">Professor</option>
+                <option class="input_box" value="COORDINATOR">Coordinator</option>
             </select>
         </div>
         <br>

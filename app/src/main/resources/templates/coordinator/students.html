@@ -3,47 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <title>Students without a project</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<h1>Students without a project</h1>
-<a th:href="@{/home}">Home</a>
+    <div class="title_block">
+        <h1>Students without a project</h1>
+    </div>
+    <div class="main">
+        <div class="content-area">
+            <a class="button" th:href="@{/home}">Home</a>
 
-<p th:if="${status}" th:text="${status}"></p>
-<p th:if="${error}" th:text="${error}"></p>
+            <p th:if="${status}" th:text="${status}"></p>
+            <p th:if="${error}" th:text="${error}"></p>
 
-<form th:action="@{/coordinator/students}" method="get">
-    <label>Search by username
-        <input type="text" name="query" th:value="${query}">
-    </label>
-    <button type="submit">Search</button>
-</form>
-
-<table th:unless="${#lists.isEmpty(students)}">
-    <thead>
-    <tr>
-        <th>Username</th>
-        <th>Applied to</th>
-        <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="student : ${students}">
-        <td th:text="${student.username}">student</td>
-        <td th:text="${student.appliedProject != null ? student.appliedProject.title : '-'}">-</td>
-        <td>
-            <form th:action="@{/coordinator/students/{id}/remind(id=${student.id})}" method="post">
-                <input type="hidden" name="query" th:value="${query}">
-                <button type="submit">Send reminder</button>
+            <form th:action="@{/coordinator/students}" method="get">
+                <label class="label_text">Search by username
+                    <input class="input_box" type="text" name="query" th:value="${query}">
+                </label>
+                <button class="button" type="submit">Search</button>
             </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
 
-<form th:unless="${#lists.isEmpty(students)}"
-      th:action="@{/coordinator/students/remind-all}" method="post">
-    <input type="hidden" name="query" th:value="${query}">
-    <button type="submit">Remind all listed students</button>
-</form>
+            <table th:unless="${#lists.isEmpty(students)}">
+                <thead>
+                <tr>
+                    <th class="label_text">Username</th>
+                    <th class="label_text">Applied to</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}">
+                    <td class="label_text" th:text="${student.username}">student</td>
+                    <td class="label_text" th:text="${student.appliedProject != null ? student.appliedProject.title : '-'}">-</td>
+                    <td>
+                        <form th:action="@{/coordinator/students/{id}/remind(id=${student.id})}" method="post">
+                            <input type="hidden" name="query" th:value="${query}">
+                            <button class="button" type="submit">Send reminder</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <form th:unless="${#lists.isEmpty(students)}"
+                th:action="@{/coordinator/students/remind-all}" method="post">
+                <input type="hidden" name="query" th:value="${query}">
+                <button class="button" type="submit">Remind all listed students</button>
+            </form>
+        </div>
+    </div>
 </body>
 </html>

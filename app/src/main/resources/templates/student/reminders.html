@@ -21,8 +21,8 @@
 
         <ul th:unless="${#lists.isEmpty(reminders)}">
             <li th:each="reminder: ${reminders}">
-                <strong th:text="${#temporals.format(reminder.sentAt, 'yyyy-MM-dd HH:mm')}">date</strong>
-                <span th:text="${reminder.message}">message</span>
+                <strong class="label_text" th:text="${#temporals.format(reminder.sentAt, 'yyyy-MM-dd HH:mm')}">date</strong>
+                <span class="label_text" th:text="${reminder.message}">message</span>
             </li>
         </ul>
     </div>
