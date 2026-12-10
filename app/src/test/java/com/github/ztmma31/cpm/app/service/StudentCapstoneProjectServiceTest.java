@@ -3,22 +3,30 @@ package com.github.ztmma31.cpm.app.service;
 import com.github.ztmma31.cpm.app.entities.CapstoneProject;
 import com.github.ztmma31.cpm.app.entities.CapstoneProjectRepository;
 import com.github.ztmma31.cpm.app.entities.Professor;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
+import com.github.ztmma31.cpm.app.service.StudentCapstoneProjectService.JoinResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class StudentCapstoneProjectServiceTest {
     private StudentRepository studentRepository;
+    private CapstoneProjectRepository projectRepository;
     private StudentCapstoneProjectService service;
 
     private Student student;
@@ -27,10 +35,11 @@ public class StudentCapstoneProjectServiceTest {
     @BeforeEach
     void setUp() {
         studentRepository = mock(StudentRepository.class);
+        projectRepository = mock(CapstoneProjectRepository.class);
 
         service = new StudentCapstoneProjectService(
             studentRepository,
-            mock(CapstoneProjectRepository.class)
+            projectRepository
         );
 
         Professor professor = mock(Professor.class);
@@ -38,6 +47,7 @@ public class StudentCapstoneProjectServiceTest {
 
         student = new Student();
         student.setUsername("student1");
+        student.setProgram(Program.SOFT_ENG);
 
         project = new CapstoneProject();
         project.setTitle("Test Project");
@@ -68,4 +78,50 @@ public class StudentCapstoneProjectServiceTest {
         assertThrows(NoSuchElementException.class, () -> service.getProject(student.getUsername()));
     }
 
+    @Test
+    void joinsProjectWhenProgramMatchesAndCapacityIsAvailable() {
+        project.getAllowedPrograms().add(Program.SOFT_ENG);
+        when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(student));
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+
+        assertEquals(JoinResult.JOINED, service.joinProject("student1", 1L));
+        assertSame(project, student.getProject());
+        verify(studentRepository).save(student);
+    }
+
+    @Test
+    void doesNotJoinProjectWhenProgramDoesNotMatch() {
+        project.getAllowedPrograms().add(Program.COMPSYS_ENG);
+        when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(student));
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+
+        assertEquals(JoinResult.PROGRAM_NOT_ALLOWED, service.joinProject("student1", 1L));
+        assertNull(student.getProject());
+        verify(studentRepository, never()).save(student);
+    }
+
+    @Test
+    void doesNotJoinProjectWhenItIsFull() {
+        project.getAllowedPrograms().add(Program.SOFT_ENG);
+        project.setMaxStudents(1);
+        project.getStudents().add(new Student());
+
+        when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(student));
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+
+        assertEquals(JoinResult.PROJECT_FULL, service.joinProject("student1", 1L));
+        assertNull(student.getProject());
+        verify(studentRepository, never()).save(student);
+    }
+
+    @Test
+    void onlyReturnsProjectsAllowedForTheStudentsProgram() {
+        CapstoneProject otherProject = new CapstoneProject();
+        otherProject.getAllowedPrograms().add(Program.COMPSYS_ENG);
+
+        project.getAllowedPrograms().add(Program.SOFT_ENG);
+        when(projectRepository.findAllByAllowedProgramsContains(Program.SOFT_ENG)).thenReturn(List.of(project));
+
+        assertEquals(List.of(project), service.getProjectsForProgram(Program.SOFT_ENG));
+    }
 }
