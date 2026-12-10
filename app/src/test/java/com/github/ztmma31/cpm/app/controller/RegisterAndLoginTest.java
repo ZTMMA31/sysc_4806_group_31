@@ -50,7 +50,7 @@ public class RegisterAndLoginTest {
                 .with(csrf())
                 .param("username", "home-integration-student")
                 .param("password", "password1")
-                .param("professor", "false"))
+                .param("userType", UserType.STUDENT.getInternalName()))
             .andExpect(status().is3xxRedirection());
 
         // Check that it was saved in the database
@@ -85,7 +85,7 @@ public class RegisterAndLoginTest {
                 .with(csrf())
                 .param("username", "home-integration-professor")
                 .param("password", "password2")
-                .param("professor", "true"))
+                .param("userType", UserType.PROFESSOR.getInternalName()))
             .andExpect(status().is3xxRedirection());
 
         // Check that it was saved in the database
