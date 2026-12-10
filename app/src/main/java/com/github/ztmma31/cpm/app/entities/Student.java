@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.entities;
 
+import com.github.ztmma31.cpm.app.UserType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
@@ -27,5 +28,10 @@ public class Student extends User {
         if (this.project != null) {
             this.project = null;
         }
+    }
+
+    @Override
+    public UserType getUserType() {
+        return UserType.STUDENT;
     }
 }

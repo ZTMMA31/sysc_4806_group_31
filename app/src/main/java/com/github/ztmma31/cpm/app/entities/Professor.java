@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.entities;
 
+import com.github.ztmma31.cpm.app.UserType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
@@ -28,5 +29,10 @@ public class Professor extends User {
         professor.setUsername(username);
         professor.setPassword(password);
         return professor;
+    }
+
+    @Override
+    public UserType getUserType() {
+        return UserType.PROFESSOR;
     }
 }

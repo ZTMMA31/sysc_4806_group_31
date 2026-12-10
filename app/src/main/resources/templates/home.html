@@ -10,9 +10,9 @@
         Welcome, <span th:text="${name}">Name</span>
     </h1>
     <p>
-        Your role: <span th:text="${role}">ROLE</span>
+        Your role: <span th:text="${role.getDisplayName()}">ROLE</span>
     </p>
-    <div th:if="${role == 'PROF'}">
+    <div th:if="${role == role.PROFESSOR}">
         <h2>
             Professor Dashboard
         </h2>
@@ -23,7 +23,7 @@
             Create Project
         </a>
     </div>
-    <div th:if="${role == 'STUDENT'}">
+    <div th:if="${role == role.STUDENT}">
         <h2>
             Student Dashboard
         </h2>

@@ -6,10 +6,11 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum UserType {
-    STUDENT("STUDENT"),
-    PROFESSOR("PROFESSOR"),
-    COORDINATOR("COORDINATOR");
+    STUDENT("STUDENT", "Student"),
+    PROFESSOR("PROFESSOR", "Professor"),
+    COORDINATOR("COORDINATOR", "Project Coordinator");
 
     /// Name for use internally, e.g. in auth system
     private final String internalName;
+    private final String displayName;
 }
