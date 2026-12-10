@@ -9,7 +9,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.security.Principal;
+import java.util.NoSuchElementException;
 import java.util.Set;
 
 @Controller
@@ -165,6 +168,78 @@ public class CapstoneProjectController {
         projectService.removeStudentFromProject(projectId, studentId, principal.getName());
 
         logger.info("CapstoneProjectController STATUS student {} removed from project {} for professor {}", studentId, projectId, principal.getName());
+        logger.info("CapstoneProjectController REDIRECT to /professor/projects/{}", projectId);
+
+        return "redirect:/professor/projects/" + projectId;
+    }
+
+    @PostMapping ("/{projectId}/students/{studentId}/accept")
+    public String acceptStudentApplication(@PathVariable Long projectId, @PathVariable Long studentId, Principal principal,
+                                           RedirectAttributes redirectAttributes) {
+        logger.info("CapstoneProjectController POST on /professor/projects/{}/students/{}/accept", projectId, studentId);
+        logger.info("    Project ID: {}", projectId);
+        logger.info("    Student ID: {}", studentId);
+        logger.info("    Professor: {}", principal.getName());
+
+        CapstoneProjectService.AcceptApplicationResult result;
+
+        try {
+            result = projectService.acceptStudentApplication(projectId, studentId, principal.getName());
+        }
+        catch (NoSuchElementException e) {
+            redirectAttributes.addFlashAttribute("message", "The student or project does not exist.");
+            return "redirect:/professor/projects/" + projectId;
+        }
+
+        switch (result){
+            case SUCCESS -> {
+                redirectAttributes.addFlashAttribute("message", "The student has been accepted into the project.");
+                logger.info("CapstoneProjectController STATUS student {} application accepted to project {} for professor {}", studentId, projectId, principal.getName());
+            }
+            case STUDENT_NOT_APPLIED -> {
+                redirectAttributes.addFlashAttribute("message", "This student is not applied to this project.");
+                logger.info("CapstoneProjectController STATUS tried to accept student {} application to project {} by professor {}, but student not applied", studentId, projectId, principal.getName());
+            }
+            case PROJECT_FULL -> {
+                redirectAttributes.addFlashAttribute("message", "The project is already full.");
+                logger.info("CapstoneProjectController STATUS tried to accept student {} application to project {} by professor {}, but project already full", studentId, projectId, principal.getName());
+            }
+        }
+
+        logger.info("CapstoneProjectController REDIRECT to /professor/projects/{}", projectId);
+
+        return "redirect:/professor/projects/" + projectId;
+    }
+
+    @PostMapping ("/{projectId}/students/{studentId}/reject")
+    public String rejectStudentApplication(@PathVariable Long projectId, @PathVariable Long studentId, Principal principal,
+                                           RedirectAttributes redirectAttributes) {
+        logger.info("CapstoneProjectController POST on /professor/projects/{}/students/{}/reject", projectId, studentId);
+        logger.info("    Project ID: {}", projectId);
+        logger.info("    Student ID: {}", studentId);
+        logger.info("    Professor: {}", principal.getName());
+
+        CapstoneProjectService.RejectApplicationResult result;
+
+        try {
+            result = projectService.rejectStudentApplication(projectId, studentId, principal.getName());
+        }
+        catch (NoSuchElementException e) {
+            redirectAttributes.addFlashAttribute("message", "The student or project does not exist.");
+            return "redirect:/professor/projects/" + projectId;
+        }
+
+        switch (result){
+            case SUCCESS -> {
+                redirectAttributes.addFlashAttribute("message", "The student's application has been rejected");
+                logger.info("CapstoneProjectController STATUS student {} application rejected to project {} for professor {}", studentId, projectId, principal.getName());
+            }
+            case STUDENT_NOT_APPLIED -> {
+                redirectAttributes.addFlashAttribute("message", "This student is not applied to this project.");
+                logger.info("CapstoneProjectController STATUS tried to reject student {} application to project {} by professor {}, but student not applied", studentId, projectId, principal.getName());
+            }
+        }
+
         logger.info("CapstoneProjectController REDIRECT to /professor/projects/{}", projectId);
 
         return "redirect:/professor/projects/" + projectId;

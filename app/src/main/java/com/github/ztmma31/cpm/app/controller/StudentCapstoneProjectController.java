@@ -38,6 +38,7 @@ public class StudentCapstoneProjectController {
         var student = projectService.getStudent(principal.getName());
         model.addAttribute("student", student);
         model.addAttribute("project", student.getProject());
+        model.addAttribute("appliedProject", student.getAppliedProject());
 
         return "student/project/project";
     }
@@ -73,7 +74,7 @@ public class StudentCapstoneProjectController {
 
         switch (result) {
             case JOINED -> {
-                redirectAttributes.addFlashAttribute("message", "You have joined the project.");
+                redirectAttributes.addFlashAttribute("message", "You have applied for the project.");
                 return "redirect:/student/project";
             }
             case ALREADY_IN_PROJECT -> redirectAttributes.addFlashAttribute("message",

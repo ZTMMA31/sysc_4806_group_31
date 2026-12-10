@@ -79,29 +79,29 @@ public class StudentCapstoneProjectServiceTest {
     }
 
     @Test
-    void joinsProjectWhenProgramMatchesAndCapacityIsAvailable() {
+    void applyForProjectWhenProgramMatchesAndCapacityIsAvailable() {
         project.getAllowedPrograms().add(Program.SOFT_ENG);
         when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(student));
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
 
         assertEquals(JoinResult.JOINED, service.joinProject("student1", 1L));
-        assertSame(project, student.getProject());
+        assertSame(project, student.getAppliedProject());
         verify(studentRepository).save(student);
     }
 
     @Test
-    void doesNotJoinProjectWhenProgramDoesNotMatch() {
+    void doesNotApplyForProjectWhenProgramDoesNotMatch() {
         project.getAllowedPrograms().add(Program.COMPSYS_ENG);
         when(studentRepository.findByUsername("student1")).thenReturn(Optional.of(student));
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
 
         assertEquals(JoinResult.PROGRAM_NOT_ALLOWED, service.joinProject("student1", 1L));
-        assertNull(student.getProject());
+        assertNull(student.getAppliedProject());
         verify(studentRepository, never()).save(student);
     }
 
     @Test
-    void doesNotJoinProjectWhenItIsFull() {
+    void doesNotApplyForProjectWhenItIsFull() {
         project.getAllowedPrograms().add(Program.SOFT_ENG);
         project.setMaxStudents(1);
         project.getStudents().add(new Student());
@@ -110,7 +110,7 @@ public class StudentCapstoneProjectServiceTest {
         when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
 
         assertEquals(JoinResult.PROJECT_FULL, service.joinProject("student1", 1L));
-        assertNull(student.getProject());
+        assertNull(student.getAppliedProject());
         verify(studentRepository, never()).save(student);
     }
 
