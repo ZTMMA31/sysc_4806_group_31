@@ -18,25 +18,31 @@ class CapstoneProjectServiceTest {
 
     private CapstoneProjectRepository projectRepository;
     private ProfessorRepository professorRepository;
+    private StudentRepository studentRepository;
     private CapstoneProjectService service;
 
     private Professor professor;
     private CapstoneProject project;
+    private Student student;
 
     @BeforeEach
     void setUp() {
         projectRepository = mock(CapstoneProjectRepository.class);
         professorRepository = mock(ProfessorRepository.class);
+        studentRepository = mock(StudentRepository.class);
 
         service = new CapstoneProjectService(
             projectRepository,
             professorRepository,
-            mock(StudentRepository.class),
+            studentRepository,
             mock(SimpMessagingTemplate.class)
         );
 
         professor = mock(Professor.class);
         when(professor.getUsername()).thenReturn("professor1");
+
+        student = mock(Student.class);
+        when (student.getUsername()).thenReturn("student1");
 
         project = new CapstoneProject();
         project.setId(1L);
@@ -208,5 +214,132 @@ class CapstoneProjectServiceTest {
         verify(projectRepository).delete(project);
     }
 
+    @Test
+    void testAcceptStudentApplication()
+    {
+        when(projectRepository.findById(1L))
+            .thenReturn(Optional.of(project));
 
+        when(projectRepository.save(project))
+            .thenReturn(project);
+
+        when (student.getId()).thenReturn(1L);
+        when(studentRepository.findById(1L))
+            .thenReturn(Optional.of(student));
+
+        when(studentRepository.save(student))
+            .thenReturn(student);
+        when(student.getAppliedProject()).thenReturn(project);
+
+        project.getAppliedStudents().add(student);
+        service.acceptStudentApplication(1L, 1L, "professor1");
+        verify(student).setAppliedProject(null);
+        verify(student).setProject(project);
+        assertTrue(project.getStudents().contains(student));
+        assertTrue(project.getAppliedStudents().isEmpty());
+        verify(projectRepository).save(project);
+        verify(studentRepository).save(student);
+    }
+
+    @Test
+    void testStudentMustHaveAppliedToBeAccepted()
+    {
+        when(projectRepository.findById(1L))
+            .thenReturn(Optional.of(project));
+
+        when(projectRepository.save(project))
+            .thenReturn(project);
+
+        when (student.getId()).thenReturn(1L);
+        when(studentRepository.findById(1L))
+            .thenReturn(Optional.of(student));
+
+        when(studentRepository.save(student))
+            .thenReturn(student);
+        when(student.getAppliedProject()).thenReturn(null);
+
+        service.acceptStudentApplication(1L, 1L, "professor1");
+        verify(student, never()).setProject(project);
+        assertFalse(project.getStudents().contains(student));
+        assertTrue(project.getAppliedStudents().isEmpty());
+    }
+
+    @Test
+    void testProjectMustNotBeFullToAcceptApplication()
+    {
+        when(projectRepository.findById(1L))
+            .thenReturn(Optional.of(project));
+
+        when(projectRepository.save(project))
+            .thenReturn(project);
+
+        when (student.getId()).thenReturn(1L);
+        when(studentRepository.findById(1L))
+            .thenReturn(Optional.of(student));
+
+        when(studentRepository.save(student))
+            .thenReturn(student);
+        when(student.getAppliedProject()).thenReturn(project);
+
+        project.setMaxStudents(1);
+        project.getStudents().add(mock(Student.class));
+
+        service.acceptStudentApplication(1L, 1L, "professor1");
+        verify(student, never()).setProject(project);
+        assertFalse(project.getStudents().contains(student));
+        assertTrue(project.getAppliedStudents().isEmpty());
+    }
+
+    @Test
+    void rejectStudentApplication()
+    {
+        when(projectRepository.findById(1L))
+            .thenReturn(Optional.of(project));
+
+        when(projectRepository.save(project))
+            .thenReturn(project);
+
+        when (student.getId()).thenReturn(1L);
+        when(studentRepository.findById(1L))
+            .thenReturn(Optional.of(student));
+
+        when(studentRepository.save(student))
+            .thenReturn(student);
+        when(student.getAppliedProject()).thenReturn(project);
+
+        project.getAppliedStudents().add(student);
+        service.rejectStudentApplication(1L, 1L, "professor1");
+        verify(student).setAppliedProject(null);
+        verify(student, never()).setProject(project);
+        assertFalse(project.getStudents().contains(student));
+        assertTrue(project.getAppliedStudents().isEmpty());
+        verify(projectRepository).save(project);
+        verify(studentRepository).save(student);
+    }
+
+    @Test
+    void onlyClearAppliedProjectsIfActuallyApplied()
+    {
+        when(projectRepository.findById(1L))
+            .thenReturn(Optional.of(project));
+
+        when(projectRepository.save(project))
+            .thenReturn(project);
+
+        when (student.getId()).thenReturn(1L);
+        when(studentRepository.findById(1L))
+            .thenReturn(Optional.of(student));
+
+        when(studentRepository.save(student))
+            .thenReturn(student);
+        when(student.getAppliedProject()).thenReturn(null);
+
+        project.getAppliedStudents().add(student);
+        service.rejectStudentApplication(1L, 1L, "professor1");
+        verify(student, never()).setAppliedProject(null);
+        verify(student, never()).setProject(any());
+        assertFalse(project.getStudents().contains(student));
+        assertTrue(project.getAppliedStudents().isEmpty());
+        verify(projectRepository).save(project);
+    }
 }

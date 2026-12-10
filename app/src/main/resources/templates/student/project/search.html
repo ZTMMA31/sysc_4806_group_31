@@ -72,7 +72,7 @@
         <form th:if="${project == null and availableProject.students.size() < availableProject.maxStudents}"
               th:action="@{/student/project/search/{id}/join(id=${availableProject.id})}"
               method="post">
-            <button class="button" type="submit">Join Project</button>
+            <button class="button" type="submit">Apply For Project</button>
         </form>
         <p th:if="${project == null and availableProject.students.size() >= availableProject.maxStudents}">
             This project is full.
@@ -94,12 +94,12 @@
             <span class="project-professor"></span>
         </p>
 
-                <!-- Join button -->
-                <form th:if="${project == null}"
-                    th:action="@{/student/project/search/0/join}"
-                    method="post">
-                    <button class="button" type="submit">Join Project</button>
-                </form>
+        <!-- Join button -->
+        <form th:if="${project == null}"
+              th:action="@{/student/project/search/0/join}"
+              method="post">
+            <button class="button" type="submit">Apply For Project</button>
+        </form>
 
             </section>
         </template>

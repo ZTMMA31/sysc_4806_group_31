@@ -4,6 +4,7 @@ import com.github.ztmma31.cpm.app.entities.CapstoneProject;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 import com.github.ztmma31.cpm.app.entities.Program;
+import com.github.ztmma31.cpm.app.entities.ReportFile;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import com.github.ztmma31.cpm.app.service.CapstoneProjectService;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,9 +23,12 @@ import java.util.List;
 import java.util.Set;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -176,6 +182,35 @@ class CapstoneProjectControllerTest {
         // check
         assertThat(studentRepository.findById(student.getId()).orElseThrow().getProject()).isNull();
         assertThat(capstoneProjectService.getProjectsByProfessor("test_prof")).isEmpty();
+    }
+
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
+    @Test
+    void downloadsStudentReport() throws Exception {
+        CapstoneProject project = saveTestProject();
+        byte[] reportContent = new byte[]{1, 2, 3};
+        ReportFile reportFile = new ReportFile();
+        reportFile.setName("report.pdf");
+        reportFile.setFile(reportContent);
+        project.setReport(reportFile);
+        entityManager.flush();
+        entityManager.clear();
+
+        // Download and check
+        mockMvc.perform(get("/professor/projects/" + project.getId() + "/report"))
+            .andExpect(status().isOk())
+            .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("report.pdf")))
+            .andExpect(content().contentType(MediaType.APPLICATION_OCTET_STREAM))
+            .andExpect(content().bytes(reportContent));
+    }
+
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
+    @Test
+    void returnsNotFoundWhenProjectHasNoReport() throws Exception {
+        CapstoneProject project = saveTestProject();
+
+        mockMvc.perform(get("/professor/projects/" + project.getId() + "/report"))
+            .andExpect(status().isNotFound());
     }
 
     private CapstoneProject saveTestProject() {
