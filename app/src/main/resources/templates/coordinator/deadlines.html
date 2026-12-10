@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Report Deadlines</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<h1>Manage Report Deadlines</h1>
+<a th:href="@{/home}">Home</a>
+
+<p th:if="${status}" th:text="${status}" role="status"></p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+
+<h2>Create or Update a Deadline</h2>
+<p>Use the same report name to update its existing global deadline.</p>
+<form th:action="@{/coordinator/deadlines}" method="post">
+    <div>
+        <label for="reportName">Report Name</label>
+        <input id="reportName" name="reportName" type="text" maxlength="120" required>
+    </div>
+    <div>
+        <label for="dueDate">Submission Deadline</label>
+        <input id="dueDate" name="dueDate" type="datetime-local" required>
+    </div>
+    <button class="button" type="submit">Save Deadline</button>
+</form>
+
+<h2>Existing Deadlines</h2>
+<p th:if="${#lists.isEmpty(deadlines)}">No report deadlines have been created.</p>
+<table th:unless="${#lists.isEmpty(deadlines)}">
+    <thead>
+    <tr>
+        <th>Report</th>
+        <th>Deadline</th>
+        <th>Last set by</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="deadline : ${deadlines}">
+        <td th:text="${deadline.reportName}">Report Name</td>
+        <td th:text="${deadline.dueDate}"></td>
+        <td th:text="${deadline.createdBy.username}">Coordinator</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
