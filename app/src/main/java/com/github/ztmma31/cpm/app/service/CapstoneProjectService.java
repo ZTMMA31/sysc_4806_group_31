@@ -25,7 +25,6 @@ public class CapstoneProjectService {
         this.messagingTemplate = messagingTemplate;
     }
 
-
     /**
      * Creates and saves a new capstone project associated with the
      * professor identified by their username.
