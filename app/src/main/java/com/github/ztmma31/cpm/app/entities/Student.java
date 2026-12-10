@@ -18,7 +18,8 @@ import lombok.ToString;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Student extends User {
 
-    @Enumerated(EnumType.STRING)
+    @Column(nullable = false) // Affects DDL
+    @NotNull // Bean validation before hitting DB
     private Program program;
 
     /// The project that this student is registered to.
