@@ -18,6 +18,7 @@
             <input type="text" id="title" name="title" required>
         </div>
         <br>
+
         <div>
             <label for="description">
                 Description
@@ -27,6 +28,30 @@
                     name="description" required></textarea>
         </div>
         <br>
+
+        <div>
+            <label for="maxStudents">
+                Maximum Number of Students
+            </label>
+            <br>
+            <input type="number" step="1" id="maxStudents" name="maxStudents" min="1" required>
+        </div>
+        <br>
+
+        <div>
+            <label for="allowedPrograms">
+                Allowed Programs
+            </label>
+            <br>
+            <select id="allowedPrograms" name="allowedPrograms" multiple required>
+                <option th:each="program : ${allPrograms}"
+                        th:value="${program.getInternalName()}"
+                        th:text="${program.getDisplayName()}">
+                </option>
+            </select>
+        </div>
+        <br>
+
         <button class="button" type="submit">
             Create Project
         </button>

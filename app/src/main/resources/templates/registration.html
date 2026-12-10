@@ -12,15 +12,20 @@
     <form th:action="@{/register}"
         th:object="${registrationForm}"
         method="post">
-        <!--/* No support for names yet
+
         <div>
-            <label for="name">Full Name</label>
-            <input type="text"
-                id="name"
-                th:field="*{name}"
-                required>
+            <label for="user-type">
+                User Type
+            </label>
+            <select id="user-type" name="userType" required>
+                <option th:each="userType : ${userTypes}"
+                        th:value="${userType.getInternalName()}"
+                        th:text="${userType.getDisplayName()}">
+                </option>
+            </select>
         </div>
-        */-->
+        <br>
+
         <div>
             <label for="username">
                 Username
@@ -34,6 +39,7 @@
                th:errors="*{username}" role="alert"></p>
         </div>
         <br>
+
         <div>
             <label for="password">
                 Password
@@ -47,19 +53,38 @@
                th:errors="*{password}" role="alert"></p>
         </div>
         <br>
-        <div>
-            <label for="professor">
-                Professor
-            </label>
-            <input type="checkbox"
-                id="professor"
-                th:field="*{professor}"/>
 
+        <div id="program-selection-field" >
+            <label for="program">
+                Program
+            </label>
+            <select id="program" name="program" required>
+                <option th:each="program : ${programs}"
+                        th:value="${program.getInternalName()}"
+                        th:text="${program.getDisplayName()}">
+                </option>
+            </select>
         </div>
         <br>
+
         <button class="button" type="submit">
             Register
         </button>
     </form>
 </body>
+
+<script>
+    const userTypeSelection = document.getElementById('user-type');
+    const target = document.getElementById('program-selection-field');
+
+    // Hide the program selection field if not a student
+    function updateProgramSelectionVisibility() {
+        target.hidden = userTypeSelection.value !== "STUDENT";
+    }
+    userTypeSelection.addEventListener('change', updateProgramSelectionVisibility);
+    // Invoke once on load
+    updateProgramSelectionVisibility();
+
+</script>
+
 </html>

@@ -3,7 +3,6 @@ package com.github.ztmma31.cpm.app.entities;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -39,22 +38,27 @@ class CapstoneProjectTest {
         project.setTitle("Test Project");
         project.setDescription("Project description");
 
-        assertThat(project.toString())
-            .isEqualTo("CapstoneProject(id=1, title=Test Project, description=Project description, "
-                + "restrictions=null, students=null, appliedStudents=null, professor=null)");
+        assertThat(project.toString()).contains("CapstoneProject");
+        assertThat(project.toString()).contains("id=1");
+        assertThat(project.toString()).contains("title=Test Project");
+        assertThat(project.toString()).contains("description=Project description");
+        assertThat(project.toString()).contains("allowedPrograms=[]");
+        assertThat(project.toString()).contains("maxStudents=5");
+        assertThat(project.toString()).contains("students=[]");
+        assertThat(project.toString()).contains("appliedStudents=[]");
+        assertThat(project.toString()).contains("professor=null");
     }
 
     @Test
     void addsAndRemovesRestrictions() {
-        Program firstRestriction = new Program();
-        Program secondRestriction = new Program();
+        Program firstRestriction = Program.SOFT_ENG;
+        Program secondRestriction = Program.COMPSYS_ENG;
         CapstoneProject project = new CapstoneProject();
-        project.setRestrictions(new HashSet<>());
 
-        project.addRestrictions(Set.of(firstRestriction, secondRestriction));
-        project.removeRestrictions(List.of(firstRestriction));
+        project.addAllowedPrograms(Set.of(firstRestriction, secondRestriction));
+        project.removeAllowedPrograms(Set.of(firstRestriction));
 
-        assertThat(project.getRestrictions()).containsExactly(secondRestriction);
+        assertThat(project.getAllowedPrograms()).containsExactly(secondRestriction);
     }
 
     @Test
@@ -69,5 +73,14 @@ class CapstoneProjectTest {
         project.removeStudent(firstStudent);
 
         assertThat(project.getStudents()).containsExactly(secondStudent);
+    }
+
+    @Test
+    void testMaxStudents() {
+        CapstoneProject project = new CapstoneProject();
+        assertThat(project.getMaxStudents()).isEqualTo(5);
+
+        project.setMaxStudents(10);
+        assertThat(project.getMaxStudents()).isEqualTo(10);
     }
 }

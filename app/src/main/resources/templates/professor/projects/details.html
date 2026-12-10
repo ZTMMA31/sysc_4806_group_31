@@ -13,15 +13,24 @@
         Description
     </h2>
     <p th:text="${project.description}"></p>
+
     <h2>
-        Professor
+        Details
     </h2>
-    <p th:text="${project.professor.username}"></p>
+    <p th:text="|Professor: ${project.professor.username}|">Professor Name</p>
+    <p th:text="|Max Number of Students: ${project.getMaxStudents()}|">5</p>
+    <h3>Allowed Programs</h3>
+    <ul>
+        <li th:each="program : ${project.getAllowedPrograms()}" th:text="${program.getDisplayName()}">Program</li>
+    </ul>
+
     <h2>
         Students
     </h2>
     <p th:if="${#lists.isEmpty(project.students)}">
         No students are currently enrolled in this project.
+    </p>
+
     <table th:if="${#lists.isEmpty(project.students)} == false">
         <tr>
             <th>
