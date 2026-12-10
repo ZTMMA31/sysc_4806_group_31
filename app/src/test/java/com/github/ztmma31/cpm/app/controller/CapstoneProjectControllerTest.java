@@ -4,7 +4,10 @@ import com.github.ztmma31.cpm.app.entities.CapstoneProject;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 import com.github.ztmma31.cpm.app.entities.Program;
+import com.github.ztmma31.cpm.app.entities.Student;
+import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import com.github.ztmma31.cpm.app.service.CapstoneProjectService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -32,6 +36,12 @@ class CapstoneProjectControllerTest {
 
     @Autowired
     ProfessorRepository professorRepository;
+
+    @Autowired
+    StudentRepository studentRepository;
+
+    @Autowired
+    EntityManager entityManager;
 
     @Autowired
     CapstoneProjectService capstoneProjectService;
@@ -67,5 +77,116 @@ class CapstoneProjectControllerTest {
         mockMvc.perform(get("/professor/projects"))
             .andExpect(status().isOk())
             .andExpect(view().name("professor/projects/index"));
+    }
+
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
+    @Test
+    void editsProject() throws Exception {
+        CapstoneProject project = saveTestProject();
+
+        // edit
+        mockMvc.perform(post("/professor/projects/" + project.getId() + "/edit")
+                .with(csrf())
+                .param("title", "Updated Project")
+                .param("description", "Updated through the controller")
+                .param("allowedPrograms", Program.COMPSYS_ENG.getInternalName())
+                .param("maxStudents", "8"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/professor/projects"));
+
+        // check
+        CapstoneProject updatedProject = capstoneProjectService.getProject(project.getId(), "test_prof");
+        assertThat(updatedProject.getTitle()).isEqualTo("Updated Project");
+        assertThat(updatedProject.getDescription()).isEqualTo("Updated through the controller");
+        assertThat(updatedProject.getAllowedPrograms()).containsExactly(Program.COMPSYS_ENG);
+        assertThat(updatedProject.getMaxStudents()).isEqualTo(8);
+    }
+
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
+    @Test
+    void archivesProject() throws Exception {
+        CapstoneProject project = saveTestProject();
+
+        // toggle on
+        mockMvc.perform(post("/professor/projects/" + project.getId() + "/archive")
+                .with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/professor/projects"));
+
+        // check
+        assertThat(capstoneProjectService.getProject(project.getId(), "test_prof").isArchived()).isTrue();
+
+        // toggle off
+        mockMvc.perform(post("/professor/projects/" + project.getId() + "/archive")
+                .with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/professor/projects"));
+
+        // check
+        assertThat(capstoneProjectService.getProject(project.getId(), "test_prof").isArchived()).isFalse();
+    }
+
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
+    @Test
+    void removesStudentFromProject() throws Exception {
+        CapstoneProject project = saveTestProject();
+
+        // Add student
+        Student student = new Student();
+        student.setUsername("test_student");
+        student.setPassword("1234");
+        student.setProgram(Program.SOFT_ENG);
+        student.setProject(project);
+        student = studentRepository.save(student);
+        // Forcefully update the relation with the project
+        entityManager.flush();
+        entityManager.clear();
+
+        // remove student
+        mockMvc.perform(post("/professor/projects/" + project.getId() + "/students/" + student.getId() + "/remove")
+                .with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/professor/projects/" + project.getId()));
+
+        // check
+        assertThat(studentRepository.findById(student.getId()).orElseThrow().getProject()).isNull();
+    }
+
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
+    @Test
+    void deletesProject() throws Exception {
+        CapstoneProject project = saveTestProject();
+
+        // Add student to make sure that it doesn't break deleting the project
+        Student student = new Student();
+        student.setUsername("test_student");
+        student.setPassword("1234");
+        student.setProgram(Program.SOFT_ENG);
+        student.setProject(project);
+        student = studentRepository.save(student);
+        entityManager.flush();
+        entityManager.clear();
+
+        // delete
+        mockMvc.perform(post("/professor/projects/" + project.getId() + "/delete")
+                .with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/professor/projects"));
+
+        // check
+        assertThat(studentRepository.findById(student.getId()).orElseThrow().getProject()).isNull();
+        assertThat(capstoneProjectService.getProjectsByProfessor("test_prof")).isEmpty();
+    }
+
+    private CapstoneProject saveTestProject() {
+        professorRepository.save(Professor.of("test_prof", "1234"));
+
+        return capstoneProjectService.createProject(
+            "Test Project",
+            "Project for controller tests",
+            "test_prof",
+            Set.of(Program.SOFT_ENG),
+            5
+        );
     }
 }

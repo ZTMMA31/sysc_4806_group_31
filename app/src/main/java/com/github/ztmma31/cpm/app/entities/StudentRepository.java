@@ -5,7 +5,7 @@ import org.springframework.data.repository.ListCrudRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface StudentRepository extends ListCrudRepository<Student, Integer> {
+public interface StudentRepository extends ListCrudRepository<Student, Long> {
 
     Optional<Student> findByUsername(String username);
 

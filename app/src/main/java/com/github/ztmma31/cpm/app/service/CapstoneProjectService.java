@@ -133,10 +133,10 @@ public class CapstoneProjectService {
     }
 
     @Transactional // Make sure all of this is done automatically (SQLite with pool size 1)
-    public void archiveProject(Long id, String username){
+    public void toggleArchived(Long id, String username){
         CapstoneProject project = getProject(id, username);
 
-        project.archive();
+        project.toggleArchived();
 
         if (project.isArchived()) {
             for (Student s : project.getStudents()) {
@@ -155,7 +155,7 @@ public class CapstoneProjectService {
     }
 
     @Transactional // Make sure all of this is done automatically (SQLite with pool size 1)
-    public void removeStudentFromProject(Long projectId, int studentId, String professorUsername) {
+    public void removeStudentFromProject(Long projectId, long studentId, String professorUsername) {
         CapstoneProject project = getProject(projectId, professorUsername);
 
         Student student = studentRepository.findById(studentId)
