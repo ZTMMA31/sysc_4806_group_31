@@ -1,6 +1,8 @@
 package com.github.ztmma31.cpm.app.controller;
 
+import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -92,12 +94,16 @@ class RegistrationControllerTest {
     void cannotRegisterAnExistingUsername(boolean existingUserIsProfessor, boolean newProfessorIsUser) throws Exception {
         String username = "duplicate-registration-user";
 
+        UserType userType = existingUserIsProfessor ? UserType.PROFESSOR : UserType.STUDENT;
+        String userTypeName = userType.getInternalName();
+
         // Register the first user
         mockMvc.perform(post("/register")
                 .with(csrf())
                 .param("username", username)
                 .param("password", "original-password")
-                .param("professor", Boolean.toString(existingUserIsProfessor)))
+                .param("userType", userTypeName)
+                .param("program", Program.SOFT_ENG.getInternalName()))
             .andExpect(status().is3xxRedirection());
 
         // Store the result for later comparison
@@ -113,7 +119,8 @@ class RegistrationControllerTest {
                 .with(csrf())
                 .param("username", username)
                 .param("password", "replacement-password")
-                .param("professor", Boolean.toString(newProfessorIsUser)))
+                .param("userType", userTypeName)
+                .param("program", Program.SOFT_ENG.getInternalName()))
             .andExpect(status().isConflict())
             .andExpect(view().name("registration"))
             .andExpect(content().string(containsString("Username is already registered.")));

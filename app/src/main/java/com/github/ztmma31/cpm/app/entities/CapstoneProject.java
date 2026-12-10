@@ -1,18 +1,23 @@
 package com.github.ztmma31.cpm.app.entities;
 
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.util.List;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 
 /* A 4th year project topic (capstone project) managed by a professor.
@@ -36,30 +41,36 @@ public class CapstoneProject {
     private String description;
 
     /// Students must be in one of these programs to apply for the project.
-    @Transient
-    private Set<Program> restrictions;
+    @ElementCollection(targetClass = Program.class)
+    @Enumerated(EnumType.STRING) // Don't mess up the database if the enum order changes
+    @NotEmpty
+    private Set<Program> allowedPrograms = EnumSet.noneOf(Program.class);
+
+    // Maximum number of students that can be in the project.
+    @Positive
+    private int maxStudents = 5;
 
     /// The students that are registered to this project.
     @OneToMany(mappedBy = "project")
-    private Set<Student> students;
+    private Set<Student> students = new HashSet<>();
 
     @OneToMany(mappedBy = "appliedProject")
-    private Set<Student> appliedStudents;
+    private Set<Student> appliedStudents = new HashSet<>();
 
     /// The professor managing the project.
     @ManyToOne(optional = false)
     @JoinColumn(name = "professor_id", nullable = false)
     private Professor professor;
 
-    public void addRestrictions(Set<Program> newRestrictions)
+    public void addAllowedPrograms(Set<Program> newRestrictions)
     {
-        restrictions.addAll(newRestrictions);
+        allowedPrograms.addAll(newRestrictions);
     }
 
-    public void removeRestrictions(List<Program> toRemove)
+    public void removeAllowedPrograms(Set<Program> toRemove)
     {
-        for(Program restriction  :toRemove){
-            restrictions.remove(restriction);
+        for (Program restriction : toRemove) {
+            allowedPrograms.remove(restriction);
         }
     }
 
@@ -69,7 +80,7 @@ public class CapstoneProject {
     }
 
     public void removeStudent(Student student)
-    {   
+    {
         students.remove(student);
     }
 }

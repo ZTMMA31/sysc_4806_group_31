@@ -3,6 +3,7 @@ package com.github.ztmma31.cpm.app.controller;
 import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import org.junit.jupiter.api.Test;
@@ -50,12 +51,14 @@ public class RegisterAndLoginTest {
                 .with(csrf())
                 .param("username", "home-integration-student")
                 .param("password", "password1")
-                .param("professor", "false"))
+                .param("userType", UserType.STUDENT.getInternalName())
+                .param("program", Program.SOFT_ENG.getInternalName()))
             .andExpect(status().is3xxRedirection());
 
         // Check that it was saved in the database
         Student student = studentRepository.findByUsername("home-integration-student").orElseThrow();
         assertThat(student.getUsername()).isEqualTo("home-integration-student");
+        assertThat(student.getProgram()).isEqualTo(Program.SOFT_ENG);
         assertThat(passwordEncoder.matches("password1", student.getPassword())).isTrue();
 
         // Login as this new student
@@ -85,7 +88,7 @@ public class RegisterAndLoginTest {
                 .with(csrf())
                 .param("username", "home-integration-professor")
                 .param("password", "password2")
-                .param("professor", "true"))
+                .param("userType", UserType.PROFESSOR.getInternalName()))
             .andExpect(status().is3xxRedirection());
 
         // Check that it was saved in the database

@@ -8,6 +8,8 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import java.util.List;
 import java.util.Optional;
 import java.util.NoSuchElementException;
+import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -16,9 +18,7 @@ class CapstoneProjectServiceTest {
 
     private CapstoneProjectRepository projectRepository;
     private ProfessorRepository professorRepository;
-    private StudentRepository studentRepository;
     private CapstoneProjectService service;
-    private SimpMessagingTemplate template;
 
     private Professor professor;
     private CapstoneProject project;
@@ -27,19 +27,19 @@ class CapstoneProjectServiceTest {
     void setUp() {
         projectRepository = mock(CapstoneProjectRepository.class);
         professorRepository = mock(ProfessorRepository.class);
-        template = mock(SimpMessagingTemplate.class);
 
         service = new CapstoneProjectService(
             projectRepository,
             professorRepository,
-            studentRepository,
-            template
+            mock(StudentRepository.class),
+            mock(SimpMessagingTemplate.class)
         );
 
         professor = mock(Professor.class);
         when(professor.getUsername()).thenReturn("professor1");
 
         project = new CapstoneProject();
+        project.setId(1L);
         project.setTitle("Test Project");
         project.setDescription("Test Description");
         project.setProfessor(professor);
@@ -52,17 +52,29 @@ class CapstoneProjectServiceTest {
             .thenReturn(Optional.of(professor));
 
         when(projectRepository.save(any(CapstoneProject.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+            .thenAnswer(invocation -> {
+                CapstoneProject savedProject = invocation.getArgument(0);
+                if (savedProject.getId() == null) {
+                    savedProject.setId(new Random().nextLong());
+                }
+                return savedProject;
+            });
 
 
         CapstoneProject result = service.createProject(
-            "New Project", "Description", "professor1"
+            "New Project",
+            "Description",
+            "professor1",
+            Set.of(Program.SOFT_ENG, Program.COMPSYS_ENG),
+            12
         );
 
 
         assertEquals("New Project", result.getTitle());
         assertEquals("Description", result.getDescription());
         assertEquals(professor, result.getProfessor());
+        assertEquals(Set.of(Program.SOFT_ENG, Program.COMPSYS_ENG), result.getAllowedPrograms());
+        assertEquals(12, result.getMaxStudents());
 
         verify(projectRepository).save(result);
     }
@@ -73,7 +85,7 @@ class CapstoneProjectServiceTest {
             .thenReturn(Optional.empty());
 
         assertThrows(NoSuchElementException.class, () ->
-            service.createProject("Title", "Description", "unknown")
+            service.createProject("Title", "Description", "unknown", Set.of(Program.SOFT_ENG), 8)
         );
 
         verifyNoInteractions(projectRepository);
@@ -147,12 +159,19 @@ class CapstoneProjectServiceTest {
             .thenReturn(project);
 
         CapstoneProject result = service.updateProject(
-            1L, "Updated Title", "Updated Description", "professor1"
+            1L,
+            "Updated Title",
+            "Updated Description",
+            "professor1",
+            Set.of(Program.AERO_ENG),
+            20
         );
 
         assertEquals("Updated Title", result.getTitle());
         assertEquals("Updated Description", result.getDescription());
         assertEquals(professor, result.getProfessor());
+        assertEquals(Set.of(Program.AERO_ENG), result.getAllowedPrograms());
+        assertEquals(20, result.getMaxStudents());
 
         verify(projectRepository).save(project);
     }
@@ -164,7 +183,12 @@ class CapstoneProjectServiceTest {
 
         assertThrows(SecurityException.class, () ->
             service.updateProject(
-                1L, "Updated Title", "Updated Description", "professor2"
+                1L,
+                "Updated Title",
+                "Updated Description",
+                "professor2",
+                Set.of(Program.AERO_ENG),
+                20
             )
         );
 

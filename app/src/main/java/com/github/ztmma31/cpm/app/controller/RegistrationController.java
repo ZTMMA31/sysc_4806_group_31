@@ -4,19 +4,26 @@ import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.dto.RegistrationForm;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
 import com.github.ztmma31.cpm.app.entities.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Set;
 
 @RequiredArgsConstructor
 @Controller
@@ -37,6 +44,11 @@ public class RegistrationController {
             new RegistrationForm()
         );
 
+        // Replace with User.values() once coordinator is implemented
+        model.addAttribute("userTypes", Set.of(UserType.STUDENT, UserType.PROFESSOR));
+
+        model.addAttribute("programs", Program.values());
+
         return "registration";
     }
 
@@ -44,17 +56,20 @@ public class RegistrationController {
     public String processRegistration(
         @Valid @ModelAttribute("registrationForm") RegistrationForm form,
         BindingResult bindingResult,
-        HttpServletResponse response) {
-        String username = form.getUsername();
+        HttpServletResponse response
+    ) {
 
         logger.info("RegistrationController POST on /register");
-        logger.info("    Username: {}", username);
-        logger.info("    Role: {}", form.isProfessor() ? UserType.PROFESSOR.getInternalName() : UserType.STUDENT.getInternalName());
 
         if (bindingResult.hasErrors()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return "registration";
         }
+
+        String username = form.getUsername();
+
+        logger.info("    Username: {}", username);
+        logger.info("    Role: {}", form.getUserType().getInternalName());
 
         if (anyUserExistsWithUsername(username)) {
             form.setPassword("");
@@ -64,18 +79,30 @@ public class RegistrationController {
         }
 
         String encodedPassword = passwordEncoder.encode(form.getPassword());
-        if (form.isProfessor()) {
-            Professor professor = new Professor();
-            professor.setUsername(username);
-            professor.setPassword(encodedPassword);
+        switch (form.getUserType()) {
+            case STUDENT -> {
+                Student student = new Student();
+                student.setUsername(username);
+                student.setPassword(encodedPassword);
 
-            professorRepository.save(professor);
-        } else {
-            Student student = new Student();
-            student.setUsername(username);
-            student.setPassword(encodedPassword);
+                Program program = form.getProgram();
+                // Need to perform validation only for students
+                if (program == null) {
+                    bindingResult.rejectValue("program", "missingProgram", "Program is required for students.");
+                    response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    return "registration";
+                }
 
-            studentRepository.save(student);
+                student.setProgram(program);
+
+                studentRepository.save(student);
+            }
+            case PROFESSOR -> {
+                Professor professor = Professor.of(username, encodedPassword);
+                professorRepository.save(professor);
+            }
+            default -> throw new ResponseStatusException(
+                HttpStatus.NOT_IMPLEMENTED, "User type not implemented: " + form.getUserType().getDisplayName());
         }
 
         logger.info("RegistrationController STATUS saved new user to database");

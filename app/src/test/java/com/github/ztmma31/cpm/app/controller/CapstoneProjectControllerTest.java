@@ -3,6 +3,7 @@ package com.github.ztmma31.cpm.app.controller;
 import com.github.ztmma31.cpm.app.entities.CapstoneProject;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
+import com.github.ztmma31.cpm.app.entities.Program;
 import com.github.ztmma31.cpm.app.service.CapstoneProjectService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class CapstoneProjectControllerTest {
 
     @Autowired
@@ -43,15 +46,23 @@ class CapstoneProjectControllerTest {
         mockMvc.perform(post("/professor/projects")
                 .with(csrf())
                 .param("title", "Integration Project")
-                .param("description", "Created through the controller"))
+                .param("description", "Created through the controller")
+                .param("allowedPrograms", Program.SOFT_ENG.getInternalName(), Program.COMPSYS_ENG.getInternalName())
+                .param("maxStudents", "12"))
             .andExpect(status().is3xxRedirection())
             .andExpect(view().name("redirect:/professor/projects"));
 
         // Ensure that the project was created and is listed for the test prof
 
         List<CapstoneProject> projects = capstoneProjectService.getProjectsByProfessor("test_prof");
+
         assertThat(projects).hasSize(1);
-        assertThat(projects.getFirst().getTitle()).isEqualTo("Integration Project");
+        CapstoneProject project = projects.getFirst();
+
+        assertThat(project.getTitle()).isEqualTo("Integration Project");
+        assertThat(project.getAllowedPrograms())
+            .containsExactly(Program.SOFT_ENG, Program.COMPSYS_ENG);
+        assertThat(project.getMaxStudents()).isEqualTo(12);
 
         mockMvc.perform(get("/professor/projects"))
             .andExpect(status().isOk())
