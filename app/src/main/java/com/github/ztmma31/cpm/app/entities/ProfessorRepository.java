@@ -4,7 +4,7 @@ import org.springframework.data.repository.ListCrudRepository;
 
 import java.util.Optional;
 
-public interface ProfessorRepository extends ListCrudRepository<Professor, Integer> {
+public interface ProfessorRepository extends ListCrudRepository<Professor, Long> {
 
     Optional<Professor> findByUsername(String username);
 }

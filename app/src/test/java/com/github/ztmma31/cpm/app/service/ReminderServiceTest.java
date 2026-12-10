@@ -51,7 +51,7 @@ public class ReminderServiceTest {
     @Test
     void sendReminderSavesDefaultMessageForStudentWithoutProject() {
         Student s = student("Zane");
-        when(students.findById(1)).thenReturn(Optional.of(s));
+        when(students.findById(1L)).thenReturn(Optional.of(s));
         when(reminders.save(any(Reminder.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Reminder sent = service.sendReminder(1);

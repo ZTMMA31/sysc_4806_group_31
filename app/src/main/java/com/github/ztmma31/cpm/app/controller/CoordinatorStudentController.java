@@ -30,7 +30,7 @@ public class CoordinatorStudentController {
     }
 
     @PostMapping("/{studentId}/remind")
-    public String remind(@PathVariable int studentId, @RequestParam(required = false) String query, RedirectAttributes redirect) {
+    public String remind(@PathVariable long studentId, @RequestParam(required = false) String query, RedirectAttributes redirect) {
         try {
             Reminder sent = reminderService.sendReminder(studentId);
             redirect.addFlashAttribute("status",

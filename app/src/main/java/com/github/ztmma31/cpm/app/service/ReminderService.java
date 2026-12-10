@@ -35,7 +35,7 @@ public class ReminderService {
 
     // Sends a reminder to one student
     @Transactional
-    public Reminder sendReminder(int studentId) {
+    public Reminder sendReminder(long studentId) {
         Student student = students.findById(studentId)
             .orElseThrow(() -> new NoSuchElementException("Student " + studentId + " not found"));
 

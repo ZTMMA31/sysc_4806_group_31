@@ -87,7 +87,7 @@ public class CapstoneProject {
         students.remove(student);
     }
 
-    public void archive()
+    public void toggleArchived()
     {
         archived = !archived;
     }
