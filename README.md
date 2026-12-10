@@ -189,6 +189,7 @@ The third milestone focused on completing the missing features to finish the pro
 - Completion of the frontend.
 - Students can apply for projects rather than joining directly.
 - Professors can accept or deny student applications.
+- More integration tests were added in general.
 
 ## Authors
 - Amber Skinner
