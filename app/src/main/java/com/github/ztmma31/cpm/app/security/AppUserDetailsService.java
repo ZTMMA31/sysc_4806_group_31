@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.security;
 
+import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.Student;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.StudentRepository;
@@ -29,15 +30,15 @@ public class AppUserDetailsService implements UserDetailsService {
         Optional<Student> student = students.findByUsername(username);
 
         if (student.isPresent()) {
-            return build(student.get().getUsername(), student.get().getPassword(), "STUDENT");
+            return build(student.get().getUsername(), student.get().getPassword(), UserType.STUDENT.getInternalName());
         }
 
         Optional<Professor> prof = professors.findByUsername(username);
 
         if (prof.isPresent()) {
-            return build(prof.get().getUsername(), prof.get().getPassword(), "PROF");
+            return build(prof.get().getUsername(), prof.get().getPassword(), UserType.PROFESSOR.getInternalName());
         }
-        
+
         throw new UsernameNotFoundException("Invalid username or password");
     }
 

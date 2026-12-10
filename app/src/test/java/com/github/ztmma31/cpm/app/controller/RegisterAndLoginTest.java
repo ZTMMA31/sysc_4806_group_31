@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.controller;
 
+import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 import com.github.ztmma31.cpm.app.entities.Student;
@@ -72,7 +73,7 @@ public class RegisterAndLoginTest {
             .andExpect(status().isOk())
             .andExpect(view().name("home"))
             .andExpect(model().attribute("name", "home-integration-student"))
-            .andExpect(model().attribute("role", "STUDENT"));
+            .andExpect(model().attribute("role", UserType.STUDENT.getInternalName()));
 
         assertThat(studentRepository.findByUsername("home-integration-student")).isPresent();
     }
@@ -107,7 +108,7 @@ public class RegisterAndLoginTest {
             .andExpect(status().isOk())
             .andExpect(view().name("home"))
             .andExpect(model().attribute("name", "home-integration-professor"))
-            .andExpect(model().attribute("role", "PROF"));
+            .andExpect(model().attribute("role", UserType.PROFESSOR.getInternalName()));
 
         assertThat(professorRepository.findByUsername("home-integration-professor")).isPresent();
     }

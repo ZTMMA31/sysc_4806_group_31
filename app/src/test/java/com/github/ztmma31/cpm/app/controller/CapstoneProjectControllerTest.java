@@ -33,7 +33,7 @@ class CapstoneProjectControllerTest {
     @Autowired
     CapstoneProjectService capstoneProjectService;
 
-    @WithMockUser(username = "test_prof", roles = {"PROF"})
+    @WithMockUser(username = "test_prof", roles = {"PROFESSOR"})
     @Test
     void createsAndListsDatabaseProject() throws Exception {
 

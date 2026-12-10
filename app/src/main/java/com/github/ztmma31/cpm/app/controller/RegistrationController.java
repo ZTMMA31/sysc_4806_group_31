@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.controller;
 
+import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.dto.RegistrationForm;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
@@ -53,7 +54,7 @@ public class RegistrationController {
 
         logger.info("RegistrationController POST on /register");
         logger.info("    Username: {}", username);
-        logger.info("    Role: {}", form.isProfessor() ? "PROFESSOR" : "STUDENT");
+        logger.info("    Role: {}", form.isProfessor() ? UserType.PROFESSOR.getInternalName() : UserType.STUDENT.getInternalName());
 
         if (bindingResult.hasErrors()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
