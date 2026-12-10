@@ -6,72 +6,77 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-
+<div class="title_block">
 <h1>Manage Presentation Rooms</h1>
+</div>
 
-<a class="button" th:href="@{/home}">Home</a>
+<div class="main">
+    <div class="content-area">
+        <a class="button" th:href="@{/home}">Home</a>
 
-<p th:if="${status}" th:text="${status}" style="color: green;"></p>
-<p th:if="${error}" th:text="${error}" style="color: red;"></p>
+        <p th:if="${status}" th:text="${status}" style="color: green;"></p>
+        <p th:if="${error}" th:text="${error}" style="color: red;"></p>
 
-<h2>Add a Room</h2>
+        <h2>Add a Room</h2>
 
-<form th:action="@{/coordinator/rooms}" method="post">
+        <form th:action="@{/coordinator/rooms}" method="post">
 
-    <label for="name">Room Name:</label>
-    <input type="text" id="name" name="name" placeholder="e.g. ME 3175" required>
+            <label class="label_text" for="name">Room Name:</label>
+            <input class="input_box" type="text" id="name" name="name" placeholder="e.g. ME 3175" required>
 
-    <label for="location">Location:</label>
-    <input type="text" id="location" name="location" placeholder="e.g. Mackenzie Building">
+            <label class="label_text" for="location">Location:</label>
+            <input class="input_box" type="text" id="location" name="location" placeholder="e.g. Mackenzie Building">
 
-    <button class="button" type="submit">Add Room</button>
-</form>
+            <button class="button" type="submit">Add Room</button>
+        </form>
 
-<h2>Existing Rooms</h2>
+        <h2>Existing Rooms</h2>
 
-<p th:if="${#lists.isEmpty(rooms)}">No rooms have been added yet.</p>
+        <p th:if="${#lists.isEmpty(rooms)}">No rooms have been added yet.</p>
 
-<table th:unless="${#lists.isEmpty(rooms)}">
-    <thead>
-        <tr>
-            <th>Room</th>
-            <th>Location</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+        <table th:unless="${#lists.isEmpty(rooms)}">
+            <thead>
+                <tr>
+                    <th class="label_text" >Room</th>
+                    <th class="label_text" >Location</th>
+                    <th class="label_text" >Status</th>
+                    <th class="label_text" >Actions</th>
+                </tr>
+            </thead>
 
-    <tbody>
-        <tr th:each="room : ${rooms}">
-            <td th:text="${room.name}"></td>
-            <td th:text="${room.location}"></td>
+            <tbody>
+                <tr th:each="room : ${rooms}">
+                    <td class="label_text" th:text="${room.name}"></td>
+                    <td class="label_text" th:text="${room.location}"></td>
 
-            <td>
-                <span th:text="${room.available ? 'Available' : 'Unavailable'}"></span>
-            </td>
+                    <td>
+                        <span class="label_text" th:text="${room.available ? 'Available' : 'Unavailable'}"></span>
+                    </td>
 
-            <td>
-                <form th:action="@{/coordinator/rooms/{id}/edit(id=${room.id})}"
-                      method="post">
+                    <td>
+                        <form th:action="@{/coordinator/rooms/{id}/edit(id=${room.id})}"
+                            method="post">
 
-                    <input type="text" name="name" th:value="${room.name}" required>
-                    <input type="text" name="location" th:value="${room.location}">
-                    <button class="button" type="submit">
-                        Save Changes
-                    </button>
-                </form>
+                            <input type="text" name="name" th:value="${room.name}" required>
+                            <input type="text" name="location" th:value="${room.location}">
+                            <button class="button" type="submit">
+                                Save Changes
+                            </button>
+                        </form>
 
-                <form th:action="@{/coordinator/rooms/{id}/toggle(id=${room.id})}"
-                      method="post">
+                        <form th:action="@{/coordinator/rooms/{id}/toggle(id=${room.id})}"
+                            method="post">
 
-                    <button class="button" type="submit"
-                            th:text="${room.available ? 'Disable' : 'Enable'}">
-                    </button>
-                </form>
-            </td>
-        </tr>
-    </tbody>
-</table>
+                            <button class="button" type="submit"
+                                    th:text="${room.available ? 'Disable' : 'Enable'}">
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 
 </body>
 </html>
