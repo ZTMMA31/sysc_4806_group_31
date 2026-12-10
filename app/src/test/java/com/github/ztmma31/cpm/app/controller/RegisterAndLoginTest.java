@@ -73,7 +73,7 @@ public class RegisterAndLoginTest {
             .andExpect(status().isOk())
             .andExpect(view().name("home"))
             .andExpect(model().attribute("name", "home-integration-student"))
-            .andExpect(model().attribute("role", UserType.STUDENT.getInternalName()));
+            .andExpect(model().attribute("role", UserType.STUDENT));
 
         assertThat(studentRepository.findByUsername("home-integration-student")).isPresent();
     }
@@ -108,7 +108,7 @@ public class RegisterAndLoginTest {
             .andExpect(status().isOk())
             .andExpect(view().name("home"))
             .andExpect(model().attribute("name", "home-integration-professor"))
-            .andExpect(model().attribute("role", UserType.PROFESSOR.getInternalName()));
+            .andExpect(model().attribute("role", UserType.PROFESSOR));
 
         assertThat(professorRepository.findByUsername("home-integration-professor")).isPresent();
     }
