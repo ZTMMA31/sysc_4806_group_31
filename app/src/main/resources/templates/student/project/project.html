@@ -9,85 +9,99 @@
 </head>
 <body>
 
-<p th:if="${status}" th:text="${status}" role="status"></p>
-<p th:if="${error}" th:text="${error}" role="alert"></p>
+<div class="title_block">
+    <div th:unless="${project == null}"
+        th:id="|project-${project.id}|"> 
+                <h1 class="project-title"
+                    th:text="${project.title}">Project Title</h1>
+    </div>
+    <div>
+    </div>
+    <div>
+        <p th:if="${status}" th:text="${status}" role="status"></p>
+    </div>
+    <div>
+        <p th:if="${error}" th:text="${error}" role="alert"></p>
+    </div>
+</div>
+<div class="main">
+    <div class="content-area">
+        <p>
+            Your program:
+            <span th:text="${student.program.displayName}">Program</span>
+        </p>
+        <div id="no-registered-project-msg"
+            th:hidden="${project != null || appliedProject != null}">
+                <p>You are not registered in a project.</p>
+        </div>
+        <div th:unless="${project == null}"
+            th:id="|project-${project.id}|">
+            <h2>Status</h2>
+            <p>Registered</p>
 
-<p>
-    Your program:
-    <span th:text="${student.program.displayName}">Program</span>
-</p>
+            <h2>Description</h2>
+            <p class="project-description"
+            th:text="${project.description}"></p>
 
-<div id="no-registered-project-msg"
-     th:hidden="${project != null || appliedProject != null}">
-    You are not registered in a project.
+            <h2>Professor</h2>
+            <p class="project-professor"
+            th:text="${project.professor.username}"></p>
+
+            <h2>Report</h2>
+            <!-- Deadline details -->
+            <p th:if="${reportDeadline != null}">
+                Submission deadline:
+                <time th:text="${reportDeadline.dueDate}"></time>
+            </p>
+            <p th:if="${reportDeadline == null}">No submission deadline has been set.</p>
+            <!-- Report file, if submitted -->
+            <p th:if="${project.report != null}">
+                Submitted file:
+                <a th:href="@{/student/project/report/download}" th:text="${project.report.name}">Download report</a>
+            </p>
+            <!-- Report submission form, if open -->
+            <p th:if="${reportSubmissionClosed}" role="status">The submission deadline has passed.</p>
+            <form th:if="${!reportSubmissionClosed}"
+                th:action="@{/student/project/submitReport}"
+                method="post"
+                enctype="multipart/form-data">
+                <label class="label_text" for="reportFile">Upload report</label>
+                <input id="reportFile" name="file" type="file" required>
+                <button class="button" type="submit"
+                        th:text="${project.report != null ? 'Override Report' : 'Submit Report'}">Submit/Override Report</button>
+            </form>
+        </div>
+
+        <div th:unless="${appliedProject == null}"
+            th:id="|appliedProject-${appliedProject.id}|">
+
+            <h1 class="appliedProject-title"
+                th:text="${appliedProject.title}">Project Title</h1>
+
+            <h2>Status</h2>
+            <p>Applied</p>
+
+            <h2>Description</h2>
+            <p class="appliedProject-description"
+            th:text="${appliedProject.description}"></p>
+
+            <h2>Professor</h2>
+            <p class="appliedProject-professor"
+            th:text="${appliedProject.professor.username}"></p>
+
+            <a class="button" th:href="@{/student/project/search}">
+                Project Search
+            </a>
+        </div>
+        <a class="button" th:href="@{/home}">
+                Home
+        </a>
+    </div>
 </div>
 
-<div th:unless="${project == null}"
-     th:id="|project-${project.id}|">
 
-    <h1 class="project-title"
-        th:text="${project.title}">Project Title</h1>
 
-    <h2>Status</h2>
-    <p>Registered</p>
-
-    <h2>Description</h2>
-    <p class="project-description"
-       th:text="${project.description}"></p>
-
-    <h2>Professor</h2>
-    <p class="project-professor"
-       th:text="${project.professor.username}"></p>
-
-    <h2>Report</h2>
-    <!-- Deadline details -->
-    <p th:if="${reportDeadline != null}">
-        Submission deadline:
-        <time th:text="${reportDeadline.dueDate}"></time>
-    </p>
-    <p th:if="${reportDeadline == null}">No submission deadline has been set.</p>
-    <!-- Report file, if submitted -->
-    <p th:if="${project.report != null}">
-        Submitted file:
-        <a th:href="@{/student/project/report/download}" th:text="${project.report.name}">Download report</a>
-    </p>
-    <!-- Report submission form, if open -->
-    <p th:if="${reportSubmissionClosed}" role="status">The submission deadline has passed.</p>
-    <form th:if="${!reportSubmissionClosed}"
-          th:action="@{/student/project/submitReport}"
-          method="post"
-          enctype="multipart/form-data">
-        <label for="reportFile">Upload report</label>
-        <input id="reportFile" name="file" type="file" required>
-        <button class="button" type="submit"
-                th:text="${project.report != null ? 'Override Report' : 'Submit Report'}">Submit/Override Report</button>
-    </form>
 </div>
 
-<div th:unless="${appliedProject == null}"
-     th:id="|appliedProject-${appliedProject.id}|">
-
-    <h1 class="appliedProject-title"
-        th:text="${appliedProject.title}">Project Title</h1>
-
-    <h2>Status</h2>
-    <p>Applied</p>
-
-    <h2>Description</h2>
-    <p class="appliedProject-description"
-       th:text="${appliedProject.description}"></p>
-
-    <h2>Professor</h2>
-    <p class="appliedProject-professor"
-       th:text="${appliedProject.professor.username}"></p>
-</div>
-
-<a class="button" th:href="@{/home}">
-    Home
-</a>
-
-<a class="button" th:href="@{/student/project/search}">
-    Project Search
-</a>
 </body>
 </html>

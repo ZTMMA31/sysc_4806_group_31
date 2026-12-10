@@ -6,23 +6,29 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<h1>Report Deadlines</h1>
-<a th:href="@{/home}">Home</a>
+<div class="title_block">
+    <h1>Report Deadlines</h1>
+</div>
+<div class="main">
+    <div class="content-area">
+        <a class="button" th:href="@{/home}">Home</a>
 
-<p th:if="${#lists.isEmpty(deadlines)}">No report deadlines have been announced.</p>
-<table th:unless="${#lists.isEmpty(deadlines)}">
-    <thead>
-    <tr>
-        <th>Report</th>
-        <th>Due Date</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="deadline : ${deadlines}">
-        <td th:text="${deadline.reportName}">Report Name</td>
-        <td th:text="${deadline.dueDate}"></td>
-    </tr>
-    </tbody>
-</table>
+        <p th:if="${#lists.isEmpty(deadlines)}">No report deadlines have been announced.</p>
+        <table th:unless="${#lists.isEmpty(deadlines)}">
+            <thead>
+            <tr>
+                <th class="label_text">Report</th>
+                <th class="label_text">Due Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="deadline : ${deadlines}">
+                <td class="label_text" th:text="${deadline.reportName}">Report Name</td>
+                <td class="label_text" th:text="${deadline.dueDate}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 </body>
 </html>

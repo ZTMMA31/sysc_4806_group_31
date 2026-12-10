@@ -8,41 +8,45 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<h1>Project Search</h1>
+<div class="title_block">
+    <h1>Project Search</h1>
+</div>
 
-<a class="button" th:href="@{/home}">
-    Home
-</a>
-<a class="button" th:href="@{/student/project}">
-    My Project
-</a>
+<div class="main">
+    <div class="content-area">
+        <a class="button" th:href="@{/home}">
+            Home
+        </a>
+        <a class="button" th:href="@{/student/project}">
+            My Project
+        </a>
 
 <p>
     Your program:
     <span th:text="${student.program.displayName}">Program</span>
 </p>
 
-<!-- Some possible statuses at the top of the page  -->
-<p id="empty-project-list"
-   th:hidden="${!#lists.isEmpty(projects)}">
-    There are no available projects.
-</p>
-<p th:if="${project != null}">You are already registered in a project.</p>
+        <!-- Some possible statuses at the top of the page  -->
+        <p id="empty-project-list"
+        th:hidden="${!#lists.isEmpty(projects)}">
+            There are no available projects.
+        </p>
+        <p th:if="${project != null}">You are already registered in a project.</p>
 
 <div id="project-list"
      th:attr="data-student-program=${student.program.displayName}">
 
-    <!-- For each available project -->
-    <section th:each="availableProject : ${projects}"
-             th:id="|project-${availableProject.id}|"
-             th:if="${!availableProject.archived}">
+            <!-- For each available project -->
+            <section th:each="availableProject : ${projects}"
+                    th:id="|project-${availableProject.id}|"
+                    th:if="${!availableProject.archived}">
 
-        <!-- Information -->
-        <h2 class="project-title"
-            th:text="${availableProject.title}">Project Title</h2>
+                <!-- Information -->
+                <h2 class="project-title"
+                    th:text="${availableProject.title}">Project Title</h2>
 
-        <p class="project-description"
-           th:text="${availableProject.description}">Project Description</p>
+                <p class="project-description"
+                th:text="${availableProject.description}">Project Description</p>
 
         <p>
             Programs:
@@ -58,11 +62,11 @@
                   th:text="|${availableProject.students.size()} / ${availableProject.maxStudents}|">0 / 5</span>
         </p>
 
-        <p>
-            Professor:
-            <span class="project-professor"
-                  th:text="${availableProject.professor.username}">Professor</span>
-        </p>
+                <p>
+                    Professor:
+                    <span class="project-professor"
+                        th:text="${availableProject.professor.username}">Professor</span>
+                </p>
 
         <!-- Join button -->
         <form th:if="${project == null and availableProject.students.size() < availableProject.maxStudents}"
@@ -75,10 +79,10 @@
         </p>
     </section>
 
-</div>
+        </div>
 
-<template id="project-template">
-    <section>
+        <template id="project-template">
+            <section>
 
         <!-- Information -->
         <h2 class="project-title"></h2>
@@ -97,8 +101,10 @@
             <button class="button" type="submit">Apply For Project</button>
         </form>
 
-    </section>
-</template>
+            </section>
+        </template>
+    </div>
+</div>
 
 </body>
 </html>

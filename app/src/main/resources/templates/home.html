@@ -6,39 +6,43 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-    <h1>
+    <div class="title_block">
+        <h1>
         Welcome, <span th:text="${name}">Name</span>
-    </h1>
-    <p>
-        Your role: <span th:text="${role.getDisplayName()}">ROLE</span>
-    </p>
-    <div th:if="${role == role.PROFESSOR}">
-        <h2>
-            Professor Dashboard
-        </h2>
-        <a class="button" th:href="@{/professor/projects}">
-            My Projects
-        </a>
-        <a class="button" th:href="@{/professor/projects/new}">
-            Create Project
-        </a>
-        <a class="button" th:href="@{/availability}">
+        </h1>
+    </div>
+    <div class="main">
+        <div class="content-area">
+            <p>
+                Your role: <span th:text="${role.getDisplayName()}">ROLE</span>
+            </p>
+            <div th:if="${role == role.PROFESSOR}">
+                <h2>
+                    Professor Dashboard
+                </h2>
+                <a class="button" th:href="@{/professor/projects}">
+                    My Projects
+                </a>
+                <a class="button" th:href="@{/professor/projects/new}">
+                    Create Project
+                </a>
+                <a class="button" th:href="@{/availability}">
             My Availability
         </a>
     </div>
-    <div th:if="${role == role.STUDENT}">
-        <h2>
-            Student Dashboard
-        </h2>
+            <div th:if="${role == role.STUDENT}">
+                <h2>
+                    Student Dashboard
+                </h2>
 
-        <a class="button" th:href="@{/student/project}">
-            My Project
-        </a>
+                <a class="button" th:href="@{/student/project}">
+                    My Project
+                </a>
 
-        <a class="button" th:href="@{/student/project/search}">
-            Project Search
-        </a>
-
+                <a class="button" th:href="@{/student/project/search}">
+                    Project Search
+                </a>
+        
         <a class="button" th:href="@{/student/reminders}">
             My Reminders
         </a>
@@ -60,18 +64,20 @@
         <h2>
             Report Deadlines
         </h2>
-        <a th:href="@{/coordinator/deadlines}">
-            <button type="button">Manage Report Deadlines</button>
+        <a class="button" th:href="@{/coordinator/deadlines}">
+            Manage Report Deadlines
         </a>
         <a class="button" th:href="@{/coordinator/rooms}">
             Manage Presentation Rooms
         </a>
     </div>
-    <br>
-    <form th:action="@{/logout}" method="post">
-        <button class="button" type="submit">
-            Log out
-        </button>
-    </form>
+            <br>
+            <form th:action="@{/logout}" method="post">
+                <button class="button" type="submit">
+                    Log out
+                </button>
+            </form>
+        </div>
+    </div>
 </body>
 </html>

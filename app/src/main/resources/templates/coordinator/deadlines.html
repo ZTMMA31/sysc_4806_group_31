@@ -6,43 +6,50 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<h1>Manage Report Deadlines</h1>
-<a th:href="@{/home}">Home</a>
+<div class="title_block">
+    <h1>Manage Report Deadlines</h1>
+</div>
+<div class="main">
+    <div class="content-area">
+        <a class="button" th:href="@{/home}">Home</a>
 
-<p th:if="${status}" th:text="${status}" role="status"></p>
-<p th:if="${error}" th:text="${error}" role="alert"></p>
+        <p th:if="${status}" th:text="${status}" role="status"></p>
+        <p th:if="${error}" th:text="${error}" role="alert"></p>
 
-<h2>Create or Update a Deadline</h2>
-<p>Use the same report name to update its existing global deadline.</p>
-<form th:action="@{/coordinator/deadlines}" method="post">
-    <div>
-        <label for="reportName">Report Name</label>
-        <input id="reportName" name="reportName" type="text" maxlength="120" required>
+        <h2>Create or Update a Deadline</h2>
+        <p>Use the same report name to update its existing global deadline.</p>
+        <form th:action="@{/coordinator/deadlines}" method="post">
+            <div>
+                <label class="label_text" for="reportName">Report Name</label>
+                <input class="input_box" id="reportName" name="reportName" type="text" maxlength="120" required>
+            </div>
+            <div>
+                <label class="label_text" for="dueDate">Submission Deadline</label>
+                <input class="input_box" id="dueDate" name="dueDate" type="datetime-local" required>
+            </div>
+            <br>
+            <button class="button" type="submit">Save Deadline</button>
+        </form>
+
+        <h2>Existing Deadlines</h2>
+        <p th:if="${#lists.isEmpty(deadlines)}">No report deadlines have been created.</p>
+        <table th:unless="${#lists.isEmpty(deadlines)}">
+            <thead>
+            <tr>
+                <th class="label_text">Report</th>
+                <th class="label_text">Deadline</th>
+                <th class="label_text">Last set by</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="deadline : ${deadlines}">
+                <td class="label_text" th:text="${deadline.reportName}">Report Name</td>
+                <td class="label_text" th:text="${deadline.dueDate}"></td>
+                <td class="label_text" th:text="${deadline.createdBy.username}">Coordinator</td>
+            </tr>
+            </tbody>
+        </table>
     </div>
-    <div>
-        <label for="dueDate">Submission Deadline</label>
-        <input id="dueDate" name="dueDate" type="datetime-local" required>
-    </div>
-    <button class="button" type="submit">Save Deadline</button>
-</form>
-
-<h2>Existing Deadlines</h2>
-<p th:if="${#lists.isEmpty(deadlines)}">No report deadlines have been created.</p>
-<table th:unless="${#lists.isEmpty(deadlines)}">
-    <thead>
-    <tr>
-        <th>Report</th>
-        <th>Deadline</th>
-        <th>Last set by</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="deadline : ${deadlines}">
-        <td th:text="${deadline.reportName}">Report Name</td>
-        <td th:text="${deadline.dueDate}"></td>
-        <td th:text="${deadline.createdBy.username}">Coordinator</td>
-    </tr>
-    </tbody>
-</table>
+</div>
 </body>
 </html>

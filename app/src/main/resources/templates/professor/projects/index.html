@@ -6,54 +6,62 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-    <h1>
-        My Projects
-    </h1>
-    <a class="button" th:href="@{/home}">
-        Home
-    </a>
-    <a class="button" th:href="@{/professor/projects/new}">
-        Create Project
-    </a>
-    <p th:if="${#lists.isEmpty(projects)}">
-        You have no projects.
-    </p>
-    <br><br>
-    <table th:if="${#lists.isEmpty(projects)} == false">
-        <thead>
-            <tr>
-                <th>
-                    Title
-                </th>
-                <th>
-                    Actions
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="project : ${projects}">
-                <td th:text="${project.title}"></td>
-                <td>
-                    <a class="button" th:href="@{/professor/projects/{id}(id=${project.id})}">
-                        View
-                    </a>
-                    <a class="button" th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
-                        Edit
-                    </a>
-                    <form th:if="${!project.archived}"
-                        th:action="@{/professor/projects/{id}/archive(id=${project.id})}"
-                        method="post">
-                        <button type="submit" class="button">Archive</button>
-                    </form>
-                    <form th:if="${project.archived}"
-                        th:action="@{/professor/projects/{id}/archive(id=${project.id})}"
-                        method="post">
-                        <button type="submit" class="button">Unarchive</button>
-                    </form>
-                    
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="title_block">
+        <h1>
+            My Projects
+        </h1>
+    </div>
+    <div class="main">
+        <div class="content-area">
+            <a class="button" th:href="@{/home}">
+                Home
+            </a>
+            <a class="button" th:href="@{/professor/projects/new}">
+                Create Project
+            </a>
+            <p th:if="${#lists.isEmpty(projects)}">
+                You have no projects.
+            </p>
+            <br><br>
+            <table th:if="${#lists.isEmpty(projects)} == false">
+                <thead>
+                    <tr>
+                        <th class="label_text">
+                            Title
+                        </th>
+                        <th class="label_text">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="project : ${projects}">
+                        <td class="label_text" th:text="${project.title}"></td>
+                        <td>
+                            <a class="button" th:href="@{/professor/projects/{id}(id=${project.id})}">
+                                View
+                            </a>
+                            <br>
+                            <a class="button" th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
+                                Edit
+                            </a>
+                            <br>
+                            <form th:if="${!project.archived}"
+                                th:action="@{/professor/projects/{id}/archive(id=${project.id})}"
+                                method="post">
+                                <button class="button" type="submit">Archive</button>
+                            </form>
+                            <form th:if="${project.archived}"
+                                th:action="@{/professor/projects/{id}/archive(id=${project.id})}"
+                                method="post">
+                                <button class="button" type="submit">Unarchive</button>
+                            </form>
+                            
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </body>
 </html>
