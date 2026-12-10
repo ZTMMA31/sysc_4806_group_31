@@ -1,6 +1,8 @@
 package com.github.ztmma31.cpm.app.controller;
 
 import com.github.ztmma31.cpm.app.service.StudentCapstoneProjectService;
+import com.github.ztmma31.cpm.app.service.StudentCapstoneProjectService.JoinResult;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -33,7 +35,9 @@ public class StudentCapstoneProjectController {
         logger.info("StudentCapstoneProjectController GET on /student/project");
         logger.info("    Student: {}", principal.getName());
 
-        model.addAttribute("project", projectService.getProject(principal.getName()));
+        var student = projectService.getStudent(principal.getName());
+        model.addAttribute("student", student);
+        model.addAttribute("project", student.getProject());
 
         return "student/project/project";
     }
@@ -43,37 +47,42 @@ public class StudentCapstoneProjectController {
         logger.info("StudentCapstoneProjectController GET on /student/project/search");
         logger.info("    Student: {}", principal.getName());
 
-        model.addAttribute("projects", projectService.getAllProjects());
-        model.addAttribute("project", projectService.getProject(principal.getName()));
+        var student = projectService.getStudent(principal.getName());
+        model.addAttribute("student", student);
+        model.addAttribute("projects", projectService.getProjectsForProgram(student.getProgram()));
+        model.addAttribute("project", student.getProject());
 
         return "student/project/search";
     }
 
     @PostMapping("/search/{projectId}/join")
     public String joinProject(
-        @PathVariable Long projectId,
+        @PathVariable @NotNull Long projectId,
         Principal principal,
         RedirectAttributes redirectAttributes) {
 
         logger.info("StudentCapstoneProjectController POST join project {}", projectId);
 
-        boolean isNewlyRegistered;
+        JoinResult result;
         try {
-            isNewlyRegistered = projectService.joinProject(principal.getName(), projectId);
+            result = projectService.joinProject(principal.getName(), projectId);
         } catch (NoSuchElementException e) {
             redirectAttributes.addFlashAttribute("message", "The student or project does not exist.");
             return "redirect:/student/project/search";
         }
 
-        if (isNewlyRegistered) {
-            redirectAttributes.addFlashAttribute("message", "You have joined the project.");
-            return "redirect:/student/project";
-        } else {
-            redirectAttributes.addFlashAttribute("message",
-                "You are already registered in a project." +
-                    "If you want to leave your current project, ask the project's professor supervisor."
-            );
-            return "redirect:/student/project/search";
+        switch (result) {
+            case JOINED -> {
+                redirectAttributes.addFlashAttribute("message", "You have joined the project.");
+                return "redirect:/student/project";
+            }
+            case ALREADY_IN_PROJECT -> redirectAttributes.addFlashAttribute("message",
+                "You are already registered in a project. If you want to leave your current project, ask the project's professor supervisor.");
+            case PROGRAM_NOT_ALLOWED -> redirectAttributes.addFlashAttribute("message",
+                "Your program is not eligible to join this project.");
+            case PROJECT_FULL -> redirectAttributes.addFlashAttribute("message",
+                "This project is full and cannot accept more students.");
         }
+        return "redirect:/student/project/search";
     }
 }

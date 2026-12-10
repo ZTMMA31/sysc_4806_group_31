@@ -30,12 +30,6 @@ public class Student extends User {
     @ManyToOne
     private CapstoneProject appliedProject;
 
-    public void removeProject() {
-        if (this.project != null) {
-            this.project = null;
-        }
-    }
-
     @Override
     public UserType getUserType() {
         return UserType.STUDENT;

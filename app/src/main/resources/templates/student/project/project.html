@@ -8,6 +8,11 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
+<p>
+    Your program:
+    <span th:text="${student.program.displayName}">Program</span>
+</p>
+
 
     <div id="no-registered-project-msg"
         th:hidden="${project != null}">

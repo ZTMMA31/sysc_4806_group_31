@@ -12,4 +12,6 @@ public interface CapstoneProjectRepository
     // use entity graph to pull down students with their project
     @EntityGraph(attributePaths = "students")
     List<CapstoneProject> findByProfessor(Professor professor);
+
+    List<CapstoneProject> findAllByAllowedProgramsContains(Program program);
 }

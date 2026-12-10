@@ -34,7 +34,7 @@ const stompClient = new StompJs.Client({
                 case "UNARCHIVED":
                     addProject(event);
                     break;
-                    
+
             }
         });
     }
@@ -86,11 +86,35 @@ function updateProject(event) {
     const project = document.getElementById(
         `project-${event.projectId}`
     );
+    const projectList = document.getElementById("project-list");
+
+    if (project && projectList) {
+        // Code specific to search.html
+
+        const studentProgram = projectList.dataset.studentProgram;
+
+        if (!event.allowedPrograms.includes(studentProgram)) {
+            project.remove();
+            updateEmptyProjectStatus();
+            // The project has been removed so we don't need do anything else related to it
+            return;
+        }
+    }
+
+    // Code for both search.html and project.html
+
+    // Note: don't hide a project from a student's project page, even if they are no longer in the allowed program list.
+    // They are not removed automatically. The professor must do so if desired.
 
     if (project) {
         project.querySelector(".project-title").textContent = event.title;
         project.querySelector(".project-description").textContent = event.description;
         project.querySelector(".project-professor").textContent = event.professorUsername;
+        project.querySelector(".project-programs").textContent = event.allowedPrograms.join(", ");
+        project.querySelector(".project-capacity").textContent = `0 / ${event.maxStudents}`;
+    } else {
+        // Need to do this here because the project may not have been listed previously if the program didn't align
+        addProject(event);
     }
 }
 
@@ -113,6 +137,11 @@ function addProject(event) {
         return;
     }
 
+    if (!event.allowedPrograms.includes(projectList.dataset.studentProgram)) {
+        // Shouldn't add it
+        return;
+    }
+
     // Prevent duplicate projects
     if (document.getElementById(`project-${event.projectId}`)) {
         return;
@@ -129,13 +158,19 @@ function addProject(event) {
     project.querySelector(".project-title").textContent = event.title;
     project.querySelector(".project-description").textContent = event.description;
     project.querySelector(".project-professor").textContent = event.professorUsername;
+    project.querySelector(".project-programs").textContent = event.allowedPrograms.join(", ");
+    project.querySelector(".project-capacity").textContent = `0 / ${event.maxStudents}`;
 
     // Configure join form
     const form = project.querySelector("form");
+    const full = event.maxStudents <= 0;
 
-    if (form) {
-        form.action = `/student/project/search/${event.projectId}/join`;
-        console.log("Join form action:", form.action);
+    if (form && !full) {
+        if (full) {
+            form.remove();
+        } else {
+            form.action = `/student/project/search/${event.projectId}/join`;
+        }
     }
 
     // Add project to the list on search page

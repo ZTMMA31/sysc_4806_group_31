@@ -21,6 +21,11 @@
             My Project
         </a>
 
+<p>
+    Your program:
+    <span th:text="${student.program.displayName}">Program</span>
+</p>
+
         <!-- Some possible statuses at the top of the page  -->
         <p id="empty-project-list"
         th:hidden="${!#lists.isEmpty(projects)}">
@@ -28,7 +33,8 @@
         </p>
         <p th:if="${project != null}">You are already registered in a project.</p>
 
-        <div id="project-list">
+<div id="project-list"
+     th:attr="data-student-program=${student.program.displayName}">
 
             <!-- For each available project -->
             <section th:each="availableProject : ${projects}"
@@ -42,32 +48,51 @@
                 <p class="project-description"
                 th:text="${availableProject.description}">Project Description</p>
 
+        <p>
+            Programs:
+            <span class="project-programs">
+                <span th:each="allowedProgram, status : ${availableProject.allowedPrograms}"
+                      th:text="${(status.first ? '' : ', ') + allowedProgram.displayName}">Program</span>
+            </span>
+        </p>
+
+        <p>
+            Students:
+            <span class="project-capacity"
+                  th:text="|${availableProject.students.size()} / ${availableProject.maxStudents}|">0 / 5</span>
+        </p>
+
                 <p>
                     Professor:
                     <span class="project-professor"
                         th:text="${availableProject.professor.username}">Professor</span>
                 </p>
 
-                <!-- Join button -->
-                <form th:if="${project == null}"
-                    th:action="@{/student/project/search/{id}/join(id=${availableProject.id})}"
-                    method="post">
-                    <button class="button" type="submit">Join Project</button>
-                </form>
-            </section>
+        <!-- Join button -->
+        <form th:if="${project == null and availableProject.students.size() < availableProject.maxStudents}"
+              th:action="@{/student/project/search/{id}/join(id=${availableProject.id})}"
+              method="post">
+            <button class="button" type="submit">Join Project</button>
+        </form>
+        <p th:if="${project == null and availableProject.students.size() >= availableProject.maxStudents}">
+            This project is full.
+        </p>
+    </section>
 
         </div>
 
         <template id="project-template">
             <section>
 
-                <!-- Information -->
-                <h2 class="project-title"></h2>
-                <p class="project-description"></p>
-                <p>
-                    Professor:
-                    <span class="project-professor"></span>
-                </p>
+        <!-- Information -->
+        <h2 class="project-title"></h2>
+        <p class="project-description"></p>
+        <p>Programs: <span class="project-programs"></span></p>
+        <p>Students: <span class="project-capacity"></span></p>
+        <p>
+            Professor:
+            <span class="project-professor"></span>
+        </p>
 
                 <!-- Join button -->
                 <form th:if="${project == null}"
