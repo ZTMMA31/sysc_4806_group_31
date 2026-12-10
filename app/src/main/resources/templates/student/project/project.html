@@ -8,6 +8,10 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
+
+<p th:if="${status}" th:text="${status}" role="status"></p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+
 <p>
     Your program:
     <span th:text="${student.program.displayName}">Program</span>
@@ -34,6 +38,30 @@
     <h2>Professor</h2>
     <p class="project-professor"
        th:text="${project.professor.username}"></p>
+
+    <h2>Report</h2>
+    <!-- Deadline details -->
+    <p th:if="${reportDeadline != null}">
+        Submission deadline:
+        <time th:text="${reportDeadline.dueDate}"></time>
+    </p>
+    <p th:if="${reportDeadline == null}">No submission deadline has been set.</p>
+    <!-- Report file, if submitted -->
+    <p th:if="${project.report != null}">
+        Submitted file:
+        <a th:href="@{/student/project/report/download}" th:text="${project.report.name}">Download report</a>
+    </p>
+    <!-- Report submission form, if open -->
+    <p th:if="${reportSubmissionClosed}" role="status">The submission deadline has passed.</p>
+    <form th:if="${!reportSubmissionClosed}"
+          th:action="@{/student/project/submitReport}"
+          method="post"
+          enctype="multipart/form-data">
+        <label for="reportFile">Upload report</label>
+        <input id="reportFile" name="file" type="file" required>
+        <button class="button" type="submit"
+                th:text="${project.report != null ? 'Override Report' : 'Submit Report'}">Submit/Override Report</button>
+    </form>
 </div>
 
 <div th:unless="${appliedProject == null}"

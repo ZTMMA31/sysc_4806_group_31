@@ -57,6 +57,15 @@
             </td>
         </tr>
     </table>
+
+    <h2>Report</h2>
+    <p th:if="${project.report == null}">No report has been submitted.</p>
+    <p th:if="${project.report != null}">
+        Submitted file:
+        <a th:href="@{/professor/projects/{id}/report(id=${project.id})}"
+           th:text="${project.report.name}">Download report</a>
+    </p>
+
     <h2>
         Applications
     </h2>

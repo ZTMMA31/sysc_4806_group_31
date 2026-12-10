@@ -1,15 +1,18 @@
 package com.github.ztmma31.cpm.app.entities;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;
@@ -42,6 +45,14 @@ public class CapstoneProject {
 
     // status to check if a capstone project has been archived
     private boolean archived = false;
+
+    // The currently submitted report
+    @OneToOne(
+        fetch = FetchType.LAZY, // Do not eagerly load the report file
+        cascade = CascadeType.ALL, // Cascade all operations to the report file
+        orphanRemoval = true // Delete the report if the project is deleted, or if a new report is submitted
+    )
+    private ReportFile report;
 
     /// Students must be in one of these programs to apply for the project.
     @ElementCollection(targetClass = Program.class)
