@@ -1,6 +1,8 @@
 package com.github.ztmma31.cpm.app.dto;
 
+import com.github.ztmma31.cpm.app.UserType;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,10 +16,7 @@ public class RegistrationForm {
     @NotBlank
     private String password;
 
-    private boolean professor;
-
-    public RegistrationForm() {
-    }
-
+    @NotNull
+    private UserType userType;
 }
 
