@@ -1,14 +1,12 @@
 package com.github.ztmma31.cpm.app;
 
+import com.github.ztmma31.cpm.app.entities.Professor;
+import com.github.ztmma31.cpm.app.entities.Student;
+import com.github.ztmma31.cpm.app.entities.UserRepository;
 import com.github.ztmma31.cpm.app.security.AppUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
-import com.github.ztmma31.cpm.app.entities.Student;
-import com.github.ztmma31.cpm.app.entities.Professor;
-import com.github.ztmma31.cpm.app.entities.StudentRepository;
-import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 
 import java.util.Optional;
 
@@ -19,16 +17,15 @@ import static org.mockito.Mockito.when;
 
 class AppUserDetailsServiceTest {
 
-    private final StudentRepository students = mock(StudentRepository.class);
-    private final ProfessorRepository professors = mock(ProfessorRepository.class);
-    private final AppUserDetailsService service = new AppUserDetailsService(students, professors);
+    private final UserRepository users = mock(UserRepository.class);
+    private final AppUserDetailsService service = new AppUserDetailsService(users);
 
     @Test
     void studentLoadsWithStudentRole() {
         Student s = new Student();
         s.setUsername("stud_1");
         s.setPassword("password");
-        when(students.findByUsername("stud_1")).thenReturn(Optional.of(s));
+        when(users.findByUsername("stud_1")).thenReturn(Optional.of(s));
 
         UserDetails d = service.loadUserByUsername("stud_1");
 
@@ -40,8 +37,7 @@ class AppUserDetailsServiceTest {
         Professor p = new Professor();
         p.setUsername("prof_1");
         p.setPassword("password");
-        when(students.findByUsername("prof_1")).thenReturn(Optional.empty());
-        when(professors.findByUsername("prof_1")).thenReturn(Optional.of(p));
+        when(users.findByUsername("prof_1")).thenReturn(Optional.of(p));
 
         UserDetails d = service.loadUserByUsername("prof_1");
 
@@ -50,8 +46,7 @@ class AppUserDetailsServiceTest {
 
     @Test
     void unknownUserIsRejected() {
-        when(students.findByUsername("x")).thenReturn(Optional.empty());
-        when(professors.findByUsername("x")).thenReturn(Optional.empty());
+        when(users.findByUsername("x")).thenReturn(Optional.empty());
 
         assertThrows(UsernameNotFoundException.class, () -> service.loadUserByUsername("x"));
     }
