@@ -1,0 +1,84 @@
+erDiagram
+    user {
+        integer id PK
+        varchar(255) username "NOT NULL"
+        varchar(255) password "NOT NULL, hash"
+    }
+
+    student {
+        bigint id PK, FK "-> user.id"
+        tinyint program "NOT NULL, CHECK 0..13 (ordinal enum)"
+        bigint project_id FK "-> capstone_project.id"
+        bigint applied_project_id FK "-> capstone_project.id"
+    }
+
+    professor {
+        bigint id PK, FK "-> user.id"
+    }
+
+    coordinator {
+        bigint id PK, FK "-> user.id"
+    }
+
+    availability {
+        integer id PK
+        bigint user_id FK "NOT NULL -> user.id"
+        varchar(255) day_of_week "NOT NULL, CHECK MONDAY..SUNDAY"
+        time start_time "NOT NULL"
+    }
+
+    capstone_project {
+        integer id PK
+        varchar(255) title
+        varchar(255) description
+        boolean archived "NOT NULL"
+        integer max_students "NOT NULL"
+        bigint report_id FK, UK "-> report_file.id"
+        bigint professor_id FK "NOT NULL -> professor.id"
+    }
+
+    capstone_project_allowed_programs {
+        bigint capstone_project_id FK "NOT NULL -> capstone_project.id"
+        varchar(255) allowed_programs "CHECK in Program values"
+    }
+
+    report_file {
+        integer id PK
+        varchar(255) name "NOT NULL"
+        blob file "NOT NULL"
+    }
+
+    reminder {
+        integer id PK
+        bigint student_id FK "NOT NULL -> student.id"
+        varchar(500) message "NOT NULL"
+        timestamp sent_at
+    }
+
+    report_deadline {
+        integer id PK
+        varchar(120) report_name UK "NOT NULL"
+        timestamp due_date "NOT NULL"
+        bigint created_by_id FK "NOT NULL -> coordinator.id"
+    }
+
+    room {
+        integer id PK
+        varchar(255) name UK "NOT NULL"
+        varchar(255) location
+        boolean available "NOT NULL, default true"
+    }
+
+    user ||--o| student : "is a"
+    user ||--o| professor : "is a"
+    user ||--o| coordinator : "is a"
+    user ||--o{ availability : "has"
+
+    professor ||--o{ capstone_project : "manages"
+    capstone_project |o--o{ student : "registers"
+    capstone_project |o--o{ student : "receives applications from"
+    capstone_project ||--o{ capstone_project_allowed_programs : "restricts to"
+    capstone_project |o--o| report_file : "has report"
+
+    student ||--o{ reminder : "receives"
+    coordinator ||--o{ report_deadline : "creates"
