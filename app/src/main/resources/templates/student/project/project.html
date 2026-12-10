@@ -14,7 +14,7 @@
 </p>
 
 <div id="no-registered-project-msg"
-     th:hidden="${project != null}">
+     th:hidden="${project != null || appliedProject != null}">
     You are not registered in a project.
 </div>
 
@@ -34,6 +34,24 @@
     <h2>Professor</h2>
     <p class="project-professor"
        th:text="${project.professor.username}"></p>
+</div>
+
+<div th:unless="${appliedProject == null}"
+     th:id="|appliedProject-${appliedProject.id}|">
+
+    <h1 class="appliedProject-title"
+        th:text="${appliedProject.title}">Project Title</h1>
+
+    <h2>Status</h2>
+    <p>Applied</p>
+
+    <h2>Description</h2>
+    <p class="appliedProject-description"
+       th:text="${appliedProject.description}"></p>
+
+    <h2>Professor</h2>
+    <p class="appliedProject-professor"
+       th:text="${appliedProject.professor.username}"></p>
 </div>
 
 <a class="button" th:href="@{/home}">
