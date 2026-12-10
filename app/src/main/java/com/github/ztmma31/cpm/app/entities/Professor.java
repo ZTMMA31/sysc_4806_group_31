@@ -2,9 +2,8 @@ package com.github.ztmma31.cpm.app.entities;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,20 +11,14 @@ import lombok.ToString;
 
 import java.util.Set;
 
+// Lombok
 @Getter
 @Setter
-@ToString
+@ToString(callSuper = true)
+// JPA
 @Entity
-public class Professor {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private String username;
-
-    @ToString.Exclude
-    private String password;
+@Inheritance(strategy = InheritanceType.JOINED)
+public class Professor extends User {
 
     @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL)
     private Set<CapstoneProject> projects;

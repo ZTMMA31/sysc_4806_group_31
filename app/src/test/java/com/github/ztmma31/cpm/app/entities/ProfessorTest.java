@@ -27,8 +27,10 @@ class ProfessorTest {
         Professor professor = Professor.of("professor1", "secret");
         professor.setId(1L);
 
-        assertThat(professor.toString())
-            .isEqualTo("Professor(id=1, username=professor1, projects=null)");
+        String str = professor.toString();
+        assertThat(str).contains("id=1");
+        assertThat(str).contains("username=professor1");
+        assertThat(str).contains("projects=null");
         assertThat(professor.toString()).doesNotContain("secret");
     }
 }

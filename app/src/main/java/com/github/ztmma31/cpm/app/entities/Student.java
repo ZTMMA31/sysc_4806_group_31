@@ -1,10 +1,8 @@
 package com.github.ztmma31.cpm.app.entities;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,21 +10,13 @@ import lombok.ToString;
 
 @Getter
 @Setter
-@ToString
+@ToString(callSuper = true)
 @Entity
-public class Student {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String username;
-
-    @ToString.Exclude
-    private String password;
+@Inheritance(strategy = InheritanceType.JOINED)
+public class Student extends User {
 
     /// The project that this student is registered to.
     @ManyToOne
-    @JoinColumn(name = "project_id")
     private CapstoneProject project;
 
     /// The project that this student has applied to, if any.

@@ -32,8 +32,11 @@ class StudentTest {
         student.setUsername("student1");
         student.setPassword("secret");
 
-        assertThat(student.toString())
-            .isEqualTo("Student(id=1, username=student1, project=null, appliedProject=null)");
+        String str = student.toString();
+        assertThat(str).contains("id=1");
+        assertThat(str).contains("username=student1");
+        assertThat(str).contains("project=null");
+        assertThat(str).contains("appliedProject=null");
         assertThat(student.toString()).doesNotContain("secret");
     }
 }
