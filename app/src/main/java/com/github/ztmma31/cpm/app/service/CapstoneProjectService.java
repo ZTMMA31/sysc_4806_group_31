@@ -24,7 +24,6 @@ public class CapstoneProjectService {
         this.messagingTemplate = messagingTemplate;
     }
 
-
     /**
      * Creates and saves a new capstone project associated with the
      * professor identified by their username.
@@ -115,7 +114,12 @@ public class CapstoneProjectService {
     }
 
     private void publishProjectEvent(CapstoneProject project, ProjectAction action) {
-        ProjectEvent event = new ProjectEvent(project.getId(), action, project.getTitle(), project.getDescription(), project.getProfessor().getUsername());
+        ProjectEvent event = new ProjectEvent(
+            project.getId(),
+            action,
+            project.getTitle(),
+            project.getDescription(),
+            project.getProfessor().getUsername());
 
         messagingTemplate.convertAndSend("/topic/projects", event);
     }
