@@ -5,6 +5,7 @@ import com.github.ztmma31.cpm.app.dto.websocket.ProjectEvent;
 import com.github.ztmma31.cpm.app.entities.*;
 import org.springframework.stereotype.Service;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -107,15 +108,31 @@ public class CapstoneProjectService {
         return savedProject;
     }
 
+    @Transactional // Make sure all of this is done automatically (SQLite with pool size 1)
     public void deleteProject(Long id, String username) {
 
         CapstoneProject project = getProject(id, username);
 
+        // Remove foreign keys from student
+        for (Student s : project.getStudents()) {
+            s.setProject(null);
+        }
+        project.getStudents().clear();
+
+        for (Student s : project.getAppliedStudents()) {
+            s.setAppliedProject(null);
+        }
+        project.getAppliedStudents().clear();
+
+        // Build the event before deleting project, and while in transaction
+        ProjectEvent event = buildProjectEvent(project, ProjectAction.DELETED);
+
         projectRepository.delete(project);
 
-        publishProjectEvent(project, ProjectAction.DELETED);
+        publishProjectEvent(event);
     }
 
+    @Transactional // Make sure all of this is done automatically (SQLite with pool size 1)
     public void archiveProject(Long id, String username){
         CapstoneProject project = getProject(id, username);
 
@@ -123,15 +140,21 @@ public class CapstoneProjectService {
 
         if (project.isArchived()) {
             for (Student s : project.getStudents()) {
-                s.removeProject();
+                s.setProject(null);
             }
             project.getStudents().clear();
+
+            for (Student s : project.getAppliedStudents()) {
+                s.setAppliedProject(null);
+            }
+            project.getAppliedStudents().clear();
         }
 
         projectRepository.save(project);
         publishProjectEvent(project, project.isArchived() ? ProjectAction.ARCHIVED : ProjectAction.UNARCHIVED);
     }
 
+    @Transactional // Make sure all of this is done automatically (SQLite with pool size 1)
     public void removeStudentFromProject(Long projectId, int studentId, String professorUsername) {
         CapstoneProject project = getProject(projectId, professorUsername);
 
@@ -141,17 +164,25 @@ public class CapstoneProjectService {
         project.getStudents().remove(student);
         projectRepository.save(project);
 
-        student.removeProject();
+        student.setProject(null);
         studentRepository.save(student);
     }
 
+    private void publishProjectEvent(ProjectEvent projectEvent) {
+        messagingTemplate.convertAndSend("/topic/projects", projectEvent);
+    }
+
     private void publishProjectEvent(CapstoneProject project, ProjectAction action) {
+        messagingTemplate.convertAndSend("/topic/projects", buildProjectEvent(project, action));
+    }
+
+    private ProjectEvent buildProjectEvent(CapstoneProject project, ProjectAction action) {
 
         List<String> allowedPrograms = project.getAllowedPrograms().stream()
             .map(Program::getDisplayName)
             .toList();
 
-        ProjectEvent event = new ProjectEvent(
+        return new ProjectEvent(
             project.getId(),
             action,
             project.getTitle(),
@@ -160,7 +191,5 @@ public class CapstoneProjectService {
             allowedPrograms,
             project.getMaxStudents()
         );
-
-        messagingTemplate.convertAndSend("/topic/projects", event);
     }
 }
