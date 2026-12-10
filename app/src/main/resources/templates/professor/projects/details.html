@@ -57,6 +57,60 @@
             </td>
         </tr>
     </table>
+
+    <h2>Report</h2>
+    <p th:if="${project.report == null}">No report has been submitted.</p>
+    <p th:if="${project.report != null}">
+        Submitted file:
+        <a th:href="@{/professor/projects/{id}/report(id=${project.id})}"
+           th:text="${project.report.name}">Download report</a>
+    </p>
+
+    <h2>
+        Applications
+    </h2>
+    <p th:if="${#lists.isEmpty(project.appliedStudents)}">
+        No students are currently applying for this project.
+    </p>
+
+    <table th:if="${#lists.isEmpty(project.appliedStudents)} == false">
+        <tr>
+            <th>
+                Student ID
+            </th>
+            <th>
+                Username
+            </th>
+            <th>
+                Accept
+            </th>
+            <th>
+                Reject
+            </th>
+        </tr>
+        <tr th:each="student : ${project.appliedStudents}">
+            <td th:text="${student.id}"></td>
+            <td th:text="${student.username}"></td>
+            <td>
+                <form th:action="@{/professor/projects/{projectId}/students/{studentId}/accept(projectId=${project.id}, studentId=${student.id})}"
+                      method="post"
+                      onsubmit="return confirm('Accept this student\'s application?');">
+                    <button class="button" type="submit">
+                        Accept
+                    </button>
+                </form>
+            </td>
+            <td>
+                <form th:action="@{/professor/projects/{projectId}/students/{studentId}/reject(projectId=${project.id}, studentId=${student.id})}"
+                      method="post"
+                      onsubmit="return confirm('Reject this student\'s application?');">
+                    <button class="button danger" type="submit">
+                        Reject
+                    </button>
+                </form>
+            </td>
+        </tr>
+    </table>
     <h2>
         Actions
     </h2>
