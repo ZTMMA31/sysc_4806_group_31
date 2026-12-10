@@ -42,9 +42,12 @@
         <a class="button" th:href="@{/student/reminders}">
             My Reminders
         </a>
+        <a class="button" th:href="@{/availability}">
+            My Availability
+        </a>
 
-        <a th:href="@{/student/deadlines}">
-            <button type="button">View Report Deadlines</button>
+        <a class="button" th:href="@{/student/deadlines}">
+            View Report Deadlines
         </a>
     </div>
     <div th:if="${role == role.COORDINATOR}">
