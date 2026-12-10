@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Presentation Rooms</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<h1>Manage Presentation Rooms</h1>
+
+<a class="button" th:href="@{/home}">Home</a>
+
+<p th:if="${status}" th:text="${status}" style="color: green;"></p>
+<p th:if="${error}" th:text="${error}" style="color: red;"></p>
+
+<h2>Add a Room</h2>
+
+<form th:action="@{/coordinator/rooms}" method="post">
+
+    <label for="name">Room Name:</label>
+    <input type="text" id="name" name="name" placeholder="e.g. ME 3175" required>
+
+    <label for="location">Location:</label>
+    <input type="text" id="location" name="location" placeholder="e.g. Mackenzie Building">
+
+    <button class="button" type="submit">Add Room</button>
+</form>
+
+<h2>Existing Rooms</h2>
+
+<p th:if="${#lists.isEmpty(rooms)}">No rooms have been added yet.</p>
+
+<table th:unless="${#lists.isEmpty(rooms)}">
+    <thead>
+        <tr>
+            <th>Room</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr th:each="room : ${rooms}">
+            <td th:text="${room.name}"></td>
+            <td th:text="${room.location}"></td>
+
+            <td>
+                <span th:text="${room.available ? 'Available' : 'Unavailable'}"></span>
+            </td>
+
+            <td>
+                <form th:action="@{/coordinator/rooms/{id}/edit(id=${room.id})}"
+                      method="post">
+
+                    <input type="text" name="name" th:value="${room.name}" required>
+                    <input type="text" name="location" th:value="${room.location}">
+                    <button class="button" type="submit">
+                        Save Changes
+                    </button>
+                </form>
+
+                <form th:action="@{/coordinator/rooms/{id}/toggle(id=${room.id})}"
+                      method="post">
+
+                    <button class="button" type="submit"
+                            th:text="${room.available ? 'Disable' : 'Enable'}">
+                    </button>
+                </form>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
