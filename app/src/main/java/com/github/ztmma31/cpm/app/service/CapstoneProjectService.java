@@ -180,7 +180,7 @@ public class CapstoneProjectService {
     }
 
     @Transactional
-    public AcceptApplicationResult acceptStudentApplication(Long projectId, int studentId, String professorUsername) {
+    public AcceptApplicationResult acceptStudentApplication(Long projectId, Long studentId, String professorUsername) {
         CapstoneProject project = getProject(projectId, professorUsername);
 
         Student student = studentRepository.findById(studentId)
@@ -189,11 +189,12 @@ public class CapstoneProjectService {
         if (student.getAppliedProject() != project) {
             return AcceptApplicationResult.STUDENT_NOT_APPLIED;
         }
-        if (project.getStudents().size() > project.getMaxStudents()) {
+        if (project.getStudents().size() >= project.getMaxStudents()) {
             return AcceptApplicationResult.PROJECT_FULL;
         }
 
         project.addStudent(student);
+        project.getAppliedStudents().remove(student);
         projectRepository.save(project);
 
         student.setAppliedProject(null);
@@ -203,18 +204,18 @@ public class CapstoneProjectService {
     }
 
     @Transactional
-    public RejectApplicationResult rejectStudentApplication(Long projectId, int studentId, String professorUsername) {
+    public RejectApplicationResult rejectStudentApplication(Long projectId, Long studentId, String professorUsername) {
         CapstoneProject project = getProject(projectId, professorUsername);
 
         Student student = studentRepository.findById(studentId)
             .orElseThrow(() -> new NoSuchElementException("Student not found"));
 
+        project.getAppliedStudents().remove(student);
+        projectRepository.save(project);
+
         if (student.getAppliedProject() != project) {
             return RejectApplicationResult.STUDENT_NOT_APPLIED;
         }
-
-        project.getAppliedStudents().remove(student);
-        projectRepository.save(project);
 
         student.setAppliedProject(null);
         studentRepository.save(student);

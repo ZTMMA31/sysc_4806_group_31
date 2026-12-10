@@ -174,7 +174,7 @@ public class CapstoneProjectController {
     }
 
     @PostMapping ("/{projectId}/students/{studentId}/accept")
-    public String acceptStudentApplication(@PathVariable Long projectId, @PathVariable int studentId, Principal principal,
+    public String acceptStudentApplication(@PathVariable Long projectId, @PathVariable Long studentId, Principal principal,
                                            RedirectAttributes redirectAttributes) {
         logger.info("CapstoneProjectController POST on /professor/projects/{}/students/{}/accept", projectId, studentId);
         logger.info("    Project ID: {}", projectId);
@@ -212,7 +212,7 @@ public class CapstoneProjectController {
     }
 
     @PostMapping ("/{projectId}/students/{studentId}/reject")
-    public String rejectStudentApplication(@PathVariable Long projectId, @PathVariable int studentId, Principal principal,
+    public String rejectStudentApplication(@PathVariable Long projectId, @PathVariable Long studentId, Principal principal,
                                            RedirectAttributes redirectAttributes) {
         logger.info("CapstoneProjectController POST on /professor/projects/{}/students/{}/reject", projectId, studentId);
         logger.info("    Project ID: {}", projectId);
