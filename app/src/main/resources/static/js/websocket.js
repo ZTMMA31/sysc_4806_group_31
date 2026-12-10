@@ -33,7 +33,7 @@ const stompClient = new StompJs.Client({
 
 function removeProject(event) {
     const project = document.getElementById(
-        `project-${event.projectId}`
+    `project-${event.projectId}`
     );
 
     if (project) {
@@ -54,67 +54,65 @@ function removeProject(event) {
 
 // Shared: Update the displayed project information on either page.
 function updateProject(event) {
-    function updateProject(event) {
-        const project = document.getElementById(
-            `project-${event.projectId}`
-        );
+    const project = document.getElementById(
+        `project-${event.projectId}`
+    );
 
-        if (project) {
-            project.querySelector(".project-title").textContent = event.title;
-            project.querySelector(".project-description").textContent = event.description;
-            project.querySelector(".project-professor").textContent = event.professorUsername;
-        }
-    }
-
-// search.html: Display the empty project list message when no projects remain.
-    function updateEmptyProjectStatus() {
-        const projectList = document.getElementById("project-list");
-        const emptyMessage = document.getElementById("empty-project-list");
-
-        if (projectList && emptyMessage) {
-            emptyMessage.hidden = projectList.children.length > 0;
-        }
-    }
-
-// search.html: Dynamically add a newly created project to the available projects list.
-    function addProject(event) {
-        const projectList = document.getElementById("project-list");
-        const template = document.getElementById("project-template");
-
-        if (!projectList || !template) {
-            return;
-        }
-
-        // Prevent duplicate projects
-        if (document.getElementById(`project-${event.projectId}`)) {
-            return;
-        }
-
-        // Clone the project template
-        const project = template.content
-            .querySelector("section").cloneNode(true);
-
-        // Assign project ID
-        project.id = `project-${event.projectId}`;
-
-        // Populate project information
+    if (project) {
         project.querySelector(".project-title").textContent = event.title;
         project.querySelector(".project-description").textContent = event.description;
         project.querySelector(".project-professor").textContent = event.professorUsername;
+    }
+}
 
-        // Configure join form
-        const form = project.querySelector("form");
+// search.html: Display the empty project list message when no projects remain.
+function updateEmptyProjectStatus() {
+    const projectList = document.getElementById("project-list");
+    const emptyMessage = document.getElementById("empty-project-list");
 
-        if (form) {
-            form.action = `/student/project/search/${event.projectId}/join`;
-            console.log("Join form action:", form.action);
-        }
+    if (projectList && emptyMessage) {
+        emptyMessage.hidden = projectList.children.length > 0;
+    }
+}
 
-        // Add project to the list on search page
-        projectList.appendChild(project);
+// search.html: Dynamically add a newly created project to the available projects list.
+function addProject(event) {
+    const projectList = document.getElementById("project-list");
+    const template = document.getElementById("project-template");
 
-        updateEmptyProjectStatus();
+    if (!projectList || !template) {
+        return;
     }
 
-    stompClient.activate();
+    // Prevent duplicate projects
+    if (document.getElementById(`project-${event.projectId}`)) {
+        return;
+    }
+
+    // Clone the project template
+    const project = template.content
+        .querySelector("section").cloneNode(true);
+
+    // Assign project ID
+    project.id = `project-${event.projectId}`;
+
+    // Populate project information
+    project.querySelector(".project-title").textContent = event.title;
+    project.querySelector(".project-description").textContent = event.description;
+    project.querySelector(".project-professor").textContent = event.professorUsername;
+
+    // Configure join form
+    const form = project.querySelector("form");
+
+    if (form) {
+        form.action = `/student/project/search/${event.projectId}/join`;
+        console.log("Join form action:", form.action);
+    }
+
+    // Add project to the list on search page
+    projectList.appendChild(project);
+
+    updateEmptyProjectStatus();
 }
+
+stompClient.activate();
