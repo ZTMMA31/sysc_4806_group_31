@@ -3,8 +3,6 @@ package com.github.ztmma31.cpm.app.entities;
 import com.github.ztmma31.cpm.app.UserType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Inheritance;
-import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,7 +16,6 @@ import java.util.Set;
 @ToString(callSuper = true)
 // JPA
 @Entity
-@Inheritance(strategy = InheritanceType.JOINED)
 public class Professor extends User {
 
     @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL)

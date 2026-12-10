@@ -35,6 +35,18 @@
         <a class="button" th:href="@{/student/project/search}">
             Project Search
         </a>
+
+        <a class="button" th:href="@{/student/reminders}">
+            My Reminders
+        </a>
+    </div>
+    <div th:if="${role == role.COORDINATOR}">
+        <h2>
+            Coordinator Dashboard
+        </h2>
+        <a class="button" th:href="@{/coordinator/students}">
+            Students Without a Project
+        </a>
     </div>
     <br>
     <form th:action="@{/logout}" method="post">

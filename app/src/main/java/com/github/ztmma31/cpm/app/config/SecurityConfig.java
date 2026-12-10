@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/register", "/error", "/css/styles.css").permitAll()
                 .requestMatchers("/professor/**").hasRole(UserType.PROFESSOR.getInternalName())
                 .requestMatchers("/student/**").hasRole(UserType.STUDENT.getInternalName())
+                .requestMatchers("/coordinator/**").hasRole(UserType.COORDINATOR.getInternalName())
                 .anyRequest().authenticated())
             .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) -> {
                 logger.warn("SecurityConfig STATUS unauthorized access attempt to {}", request.getRequestURI());

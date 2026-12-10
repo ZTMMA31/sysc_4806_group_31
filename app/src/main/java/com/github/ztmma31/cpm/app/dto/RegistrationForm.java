@@ -18,7 +18,11 @@ public class RegistrationForm {
     private String password;
 
     @NotNull
-    private UserType userType;
+    private UserType userType = UserType.STUDENT;
+
+    public RegistrationForm() {
+    }
+
 
     /// Program, if the user being registered is a student.
     private Program program;
