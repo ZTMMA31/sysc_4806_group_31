@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Report Deadlines</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<h1>Report Deadlines</h1>
+<a th:href="@{/home}">Home</a>
+
+<p th:if="${#lists.isEmpty(deadlines)}">No report deadlines have been announced.</p>
+<table th:unless="${#lists.isEmpty(deadlines)}">
+    <thead>
+    <tr>
+        <th>Report</th>
+        <th>Due Date</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="deadline : ${deadlines}">
+        <td th:text="${deadline.reportName}">Report Name</td>
+        <td th:text="${deadline.dueDate}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
