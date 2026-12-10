@@ -1,11 +1,98 @@
 /* shared colors */
 :root {
-    --color-accent: #1556a0;
-    --color-accent-hover: #0c3b70;
+    --color-darker-bg: #ff00c8;
+    --color-font-lt: #1eff00;
+    --color-font-dk: #0c6600;
+    --color-accent: #f0bfda;
+    --color-accent-hover: #d17dab;
     --color-danger: #a4262c;
     --color-danger-hover: #761b20;
     --color-focus: #e5a000;
     --color-button-text: #fff;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+h1 {
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    font-weight: 500;
+    font-size: 150;
+    color: var(--color-font-lt);
+    text-shadow: 2px 2px 6px #000000;
+}
+
+h2 {
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    color: var(--color-font-lt);
+    text-shadow: 2px 2px 6px #000000;
+}
+
+p {
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    color: var(--color-font-lt);
+    text-shadow: 0px 0px 4px #000000;
+}
+
+@keyframes rainbow {
+    0%   { background-position: 0% 82%; }
+    50%  { background-position: 100% 19%; }
+    100% { background-position: 0% 82%; }
+}
+
+.main {
+    background: linear-gradient(124deg, #ff2400, #e8b71d, #e3e81d, #1de840, #1ddde8, #2b1de8, #dd00f3);
+    background-size: 1800% 1800%;
+    animation: rainbow 18s ease infinite;
+
+    flex: 1;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: flex-start;
+    padding-top: 15rem;
+    justify-content: center;
+}
+
+.content-area {
+    background: var(--color-darker-bg);
+    padding: 2rem;
+    height: auto;
+    border-radius: 30px;
+}
+
+.title_block {
+    background: var(--color-darker-bg);
+
+    width:100%;
+    height: 10rem;
+    
+    display: flex;
+    align-items: center;     /* vertical centering */
+    padding-left: 5rem;      /* push text right */
+    box-sizing: border-box;  /* keeps width: 100% from overflowing */
+
+    border:solid, #920a75;
+}
+
+.label_text {
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    color: var(--color-font-lt);
+    text-shadow: 0px 0px 4px #000000;
+}
+
+.input_box {
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    color: var(--color-font-dk);
+    width: 100%;
+    background: var(--color-accent);
 }
 
 /* things that should look like buttons */
@@ -17,11 +104,12 @@
 
     border: 1px solid var(--color-accent);
     border-radius: 4px;
-
+    
     background: var(--color-accent);
-    color: var(--color-button-text);
+    color: var(--color-font-dk);
 
-    font: inherit;
+    font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+    font-weight:400;
 
     line-height: 1.25;
     text-align: center;

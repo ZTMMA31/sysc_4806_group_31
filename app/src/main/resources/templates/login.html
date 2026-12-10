@@ -6,33 +6,39 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-    <h1>
-        Capstone Project Manager
-    </h1>
-    <p>
-        Register <a th:href="@{/register}">here</a> if you haven't made an account yet.
-    </p>
-    <h2>
-        Login
-    </h2>
-    <p th:if="${param.error}" style ="color:red">
-        Invalid username or password.
-    </p>
-    <p th:if="${param.logout}">
-        You have been logged out.
-    </p>
-    <form th:action="@{/login}" method="post">
-        <label>
-            Username <input type="text" name="username" required>
-        </label>
-        <br><br>
-        <label>
-            Password <input type="password" name="password" required>
-        </label>
-        <br><br>
-        <button class="button" type="submit">
-            Login
-        </button>
-    </form>
+    <div class="title_block">
+        <h1>
+            CAPSTONE PROJECT MANAGER
+        </h1>
+    </div>
+    <div class="main">
+        <div class="content-area">
+            <p>
+                Register <a th:href="@{/register}">here</a> if you haven't made an account yet.
+            </p>
+            <h2>
+                Login
+            </h2>
+            <p th:if="${param.error}" style ="color:red">
+                Invalid username or password.
+            </p>
+            <p th:if="${param.logout}">
+                You have been logged out.
+            </p>
+            <form th:action="@{/login}" method="post">
+                <label class="label_text">
+                    Username <input class="input_box" type="text" name="username" required>
+                </label>
+                <br><br>
+                <label class="label_text">
+                    Password <input class="input_box" type="password" name="password" required>
+                </label>
+                <br><br>
+                <button class="button" type="submit">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
