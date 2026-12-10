@@ -6,106 +6,208 @@ config:
 classDiagram
     direction TB
 
-    class Professor {
+    class User {
+        <<abstract>>
         -Long id
         -String username
         -String password
+        +getUserType() UserType
+    }
+
+    class Student {
+        -Program program
+        -CapstoneProject project
+        -CapstoneProject appliedProject
+        +getUserType() UserType
+    }
+
+    class Professor {
         -Set~CapstoneProject~ projects
+        +getUserType() UserType
+    }
+
+    class Coordinator {
+        +getUserType() UserType
     }
 
     class CapstoneProject {
         -Long id
         -String title
         -String description
-        -Set~Program~ restrictions
+        -boolean archived
+        -ReportFile report
+        -Set~Program~ allowedPrograms
+        -int maxStudents
         -Set~Student~ students
         -Set~Student~ appliedStudents
         -Professor professor
-        +addRestrictions(Set~Program~)
-        +removeRestrictions(List~Program~)
-        +addStudent(Student)
-        +removeStudent(Student)
+        +addAllowedPrograms(Set~Program~) void
+        +removeAllowedPrograms(Set~Program~) void
+        +addStudent(Student) void
+        +removeStudent(Student) void
+        +toggleArchived() void
     }
 
-    class Student {
+    class Program {
+        <<enumeration>>
+    }
+
+    class Availability {
         -Long id
-        -String username
-        -String password
-        -CapstoneProject project
-        -CapstoneProject appliedProject
+        -User user
+        -DayOfWeek dayOfWeek
+        -LocalTime startTime
     }
 
-    class Program
+    class Reminder {
+        -Long id
+        -Student student
+        -String message
+        -LocalDateTime sentAt
+    }
+
+    class ReportDeadline {
+        -Long id
+        -String reportName
+        -LocalDateTime dueDate
+        -Coordinator createdBy
+    }
+
+    class ReportFile {
+        -Long id
+        -String name
+        -byte[] file
+    }
+
+    class Room {
+        -Long id
+        -String name
+        -String location
+        -boolean available
+    }
+
+    class UserType {
+        <<enumeration>>
+        STUDENT
+        PROFESSOR
+        COORDINATOR
+    }
+
+    class UserRepository {
+        <<interface>>
+        +findByUsername(String) Optional~User~
+    }
 
     class StudentRepository {
         <<interface>>
-        +findById(int) Student
         +findByUsername(String) Optional~Student~
+        +findByProjectIsNull() List~Student~
     }
 
     class ProfessorRepository {
         <<interface>>
-        +findById(int) Professor
         +findByUsername(String) Optional~Professor~
+    }
+
+    class CoordinatorRepository {
+        <<interface>>
+        +findByUsername(String) Optional~Coordinator~
     }
 
     class CapstoneProjectRepository {
         <<interface>>
         +findByProfessor(Professor) List~CapstoneProject~
+        +findAllByAllowedProgramsContains(Program) List~CapstoneProject~
     }
 
-    class CrudRepository {
+    class AvailabilityRepository {
         <<interface>>
+        +findByUser(User) List~Availability~
+        +save(Availability) Availability
+    }
+
+    class ReminderRepository {
+        <<interface>>
+        +findByStudentOrderBySentAtDesc(Student) List~Reminder~
+    }
+
+    class ReportDeadlineRepository {
+        <<interface>>
+        +findByReportNameIgnoreCase(String) Optional~ReportDeadline~
+        +findAllByOrderByDueDateAsc() List~ReportDeadline~
+    }
+
+    class RoomRepository {
+        <<interface>>
+        +findByAvailableTrue() List~Room~
+        +findByNameIgnoreCase(String) Optional~Room~
     }
 
     class CapstoneProjectService {
         -CapstoneProjectRepository projectRepository
         -ProfessorRepository professorRepository
-        +createProject(String, String, String) CapstoneProject
-        +getProjectsByProfessor(String) List~CapstoneProject~
-        +getProject(Long, String) CapstoneProject
-        +updateProject(Long, String, String, String) CapstoneProject
-        +deleteProject(Long, String) void
-    }
-
-    class CapstoneProjectController {
-        -CapstoneProjectService projectService
-        +getProjects(Principal, Model) String
-        +createProjectForm() String
-        +createProject(String, String, Principal) String
-        +getProject(Long, Principal, Model) String
-        +editProjectForm(Long, Principal, Model) String
-        +updateProject(Long, String, String, Principal) String
-        +deleteProject(Long, Principal) String
-    }
-
-    class RegistrationForm {
-        -String username
-        -String password
-        -boolean professor
-    }
-
-    class RegistrationController {
         -StudentRepository studentRepository
-        -ProfessorRepository professorRepository
-        -PasswordEncoder passwordEncoder
-        +showRegistration(Model) String
-        +processRegistration(RegistrationForm) String
+        -SimpMessagingTemplate messagingTemplate
+        +createProject(String, String, String, Set~Program~, int) CapstoneProject
+        +updateProject(Long, String, String, String, Set~Program~, int) CapstoneProject
+        +deleteProject(Long, String) void
+        +acceptStudentApplication(Long, Long, String) AcceptApplicationResult
+        +rejectStudentApplication(Long, Long, String) RejectApplicationResult
+        +toggleArchived(Long, String) void
     }
 
-    class LoginController {
-        +login() String
+    class AcceptApplicationResult {
+        <<enumeration>>
+        SUCCESS
+        STUDENT_NOT_APPLIED
+        PROJECT_FULL
     }
 
-    class HomeController {
-        +home(Model, Authentication) String
+    class RejectApplicationResult {
+        <<enumeration>>
+        SUCCESS
+        STUDENT_NOT_APPLIED
     }
 
-    class AppUserDetailsService {
+    class StudentCapstoneProjectService {
+        -StudentRepository studentRepository
+        -CapstoneProjectRepository projectRepository
+        -ReportDeadlineService deadlineService
+        +getProjectsForProgram(Program) List~CapstoneProject~
+        +joinProject(String, Long) JoinResult
+        +submitReport(String, String, byte[]) void
+    }
+
+    class JoinResult {
+        <<enumeration>>
+        JOINED
+        ALREADY_IN_PROJECT
+        PROGRAM_NOT_ALLOWED
+        PROJECT_FULL
+    }
+
+    class ReminderService {
         -StudentRepository students
-        -ProfessorRepository professors
-        +loadUserByUsername(String) UserDetails
-        -build(String, String, String) UserDetails
+        -ReminderRepository reminders
+        +findStudentsWithoutProject(String) List~Student~
+        +sendReminder(Long) Reminder
+        +sendReminderToAll(String) int
+        +getReminders(Student) List~Reminder~
+    }
+
+    class AvailabilityService {
+        -AvailabilityRepository availabilityRepository
+        -UserRepository userRepository
+        +getAvailability(String) List~Availability~
+        +addAvailability(String, DayOfWeek, LocalTime) Availability
+        +removeAvailability(Long, String) void
+    }
+
+    class ReportDeadlineService {
+        -ReportDeadlineRepository deadlines
+        +getAllDeadlines() List~ReportDeadline~
+        +getEarliestDeadline() Optional~ReportDeadline~
+        +saveDeadline(String, LocalDateTime, Coordinator) ReportDeadline
     }
 
     class CurrentUserService {
@@ -115,81 +217,171 @@ classDiagram
         +findProfessor(Authentication) Optional~Professor~
         +requireStudent(Authentication) Student
         +requireProfessor(Authentication) Professor
-        -isLoggedInWithAuthority(Authentication, String) boolean
     }
 
+    class AppUserDetailsService {
+        -UserRepository users
+        +loadUserByUsername(String) UserDetails
+    }
+
+    class CapstoneProjectController {
+        -CapstoneProjectService projectService
+    }
+
+    class StudentCapstoneProjectController {
+        -StudentCapstoneProjectService projectService
+        -ReportDeadlineService deadlineService
+    }
+
+    class CoordinatorStudentController {
+        -ReminderService reminderService
+    }
+
+    class StudentReminderController {
+        -CurrentUserService currentUser
+        -ReminderService reminderService
+    }
+
+    class AvailabilityController {
+        -AvailabilityService availabilityService
+    }
+
+    class CoordinatorDeadlineController {
+        -ReportDeadlineService deadlineService
+        -CoordinatorRepository coordinators
+    }
+
+    class StudentDeadlineController {
+        -ReportDeadlineService deadlineService
+    }
+
+    class CoordinatorRoomController {
+        -RoomRepository roomRepository
+    }
+
+    class RegistrationController {
+        -UserRepository userRepository
+        -StudentRepository studentRepository
+        -ProfessorRepository professorRepository
+        -CoordinatorRepository coordinatorRepository
+        -PasswordEncoder passwordEncoder
+    }
+
+    class RegistrationForm {
+        -String username
+        -String password
+        -UserType userType
+        -Program program
+    }
+
+    class HomeController {
+        -UserRepository userRepository
+    }
+
+    class LoginController
+
+    class ProjectEvent {
+        +long projectId
+        +ProjectAction action
+        +String title
+        +String description
+        +String professorUsername
+        +List~String~ allowedPrograms
+        +int maxStudents
+    }
+
+    class ProjectAction {
+        <<enumeration>>
+        CREATED
+        UPDATED
+        ARCHIVED
+        UNARCHIVED
+        DELETED
+    }
+
+    class SecurityConfig
+    class WebSocketConfig
+    class DataSeeder
     class UserDetailsService {
         <<interface>>
     }
-
     class PasswordEncoder {
         <<interface>>
     }
+    class SimpMessagingTemplate
 
-    class DataSeeder {
-        ~seedUsers(StudentRepository, ProfessorRepository, PasswordEncoder) CommandLineRunner
-    }
+    User <|-- Student
+    User <|-- Professor
+    User <|-- Coordinator
+    User --> UserType : identifies role
 
-    class SecurityConfig {
-        ~filterChain(HttpSecurity) SecurityFilterChain
-        ~passwordEncoder() PasswordEncoder
-    }
-
-    class CpmApplication
-
-%% Entity relationships
-
+    User "1" -- "0..*" Availability : provides
     Professor "1" -- "0..*" CapstoneProject : manages
     CapstoneProject "0..1" -- "0..*" Student : registered students
-    CapstoneProject "0..1" -- "0..*" Student : applied students
-    CapstoneProject ..> Program : transient restrictions
+    CapstoneProject "0..1" -- "0..*" Student : pending applicants
+    CapstoneProject "0..1" -- "0..1" ReportFile : report
+    CapstoneProject ..> Program : allows
+    Student "1" -- "0..*" Reminder : receives
+    Coordinator "1" -- "0..*" ReportDeadline : creates
+    Student ..> Program : enrolled in
 
-%% Repository inheritance
-
-    StudentRepository --|> CrudRepository
-    ProfessorRepository --|> CrudRepository
-    CapstoneProjectRepository --|> CrudRepository
-
-%% Repository dependencies
-
+    UserRepository ..> User
     StudentRepository ..> Student
     ProfessorRepository ..> Professor
+    CoordinatorRepository ..> Coordinator
     CapstoneProjectRepository ..> CapstoneProject
-    CapstoneProjectRepository ..> Professor
-
-%% Project management
+    AvailabilityRepository ..> Availability
+    ReminderRepository ..> Reminder
+    ReportDeadlineRepository ..> ReportDeadline
+    RoomRepository ..> Room
 
     CapstoneProjectController --> CapstoneProjectService
     CapstoneProjectService --> CapstoneProjectRepository
     CapstoneProjectService --> ProfessorRepository
-    CapstoneProjectService ..> CapstoneProject
-    CapstoneProjectService ..> Professor
+    CapstoneProjectService --> StudentRepository
+    CapstoneProjectService --> SimpMessagingTemplate
+    CapstoneProjectService ..> ProjectEvent : publishes
+    ProjectEvent --> ProjectAction
 
-%% Authentication
+    StudentCapstoneProjectController --> StudentCapstoneProjectService
+    StudentCapstoneProjectController --> ReportDeadlineService
+    StudentCapstoneProjectService --> StudentRepository
+    StudentCapstoneProjectService --> CapstoneProjectRepository
+    StudentCapstoneProjectService --> ReportDeadlineService
 
-    AppUserDetailsService ..|> UserDetailsService
-    AppUserDetailsService --> StudentRepository
-    AppUserDetailsService --> ProfessorRepository
+    CoordinatorStudentController --> ReminderService
+    StudentReminderController --> ReminderService
+    StudentReminderController --> CurrentUserService
+    ReminderService --> StudentRepository
+    ReminderService --> ReminderRepository
 
-    CurrentUserService --> StudentRepository
-    CurrentUserService --> ProfessorRepository
-    CurrentUserService ..> Student
-    CurrentUserService ..> Professor
+    AvailabilityController --> AvailabilityService
+    AvailabilityService --> AvailabilityRepository
+    AvailabilityService --> UserRepository
 
-%% Registration
+    CoordinatorDeadlineController --> ReportDeadlineService
+    CoordinatorDeadlineController --> CoordinatorRepository
+    StudentDeadlineController --> ReportDeadlineService
+    ReportDeadlineService --> ReportDeadlineRepository
+
+    CoordinatorRoomController --> RoomRepository
 
     RegistrationController ..> RegistrationForm
+    RegistrationController --> UserRepository
     RegistrationController --> StudentRepository
     RegistrationController --> ProfessorRepository
+    RegistrationController --> CoordinatorRepository
     RegistrationController --> PasswordEncoder
-    RegistrationController ..> Student
-    RegistrationController ..> Professor
+    HomeController --> UserRepository
 
-%% Configuration
-
-    SecurityConfig ..> PasswordEncoder : creates
-    DataSeeder ..> StudentRepository
-    DataSeeder ..> ProfessorRepository
+    AppUserDetailsService ..|> UserDetailsService
+    AppUserDetailsService --> UserRepository
+    CurrentUserService --> StudentRepository
+    CurrentUserService --> ProfessorRepository
+    SecurityConfig ..> PasswordEncoder : configures
+    SecurityConfig ..> UserDetailsService : configures
+    WebSocketConfig ..> SimpMessagingTemplate : enables broker
+    DataSeeder --> StudentRepository
+    DataSeeder --> ProfessorRepository
+    DataSeeder --> CapstoneProjectRepository
     DataSeeder ..> PasswordEncoder
-    DataSeeder ..> Student
-    DataSeeder ..> Professor
