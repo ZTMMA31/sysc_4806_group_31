@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.github.ztmma31.cpm.app.UserType;
 import com.github.ztmma31.cpm.app.entities.Professor;
 import com.github.ztmma31.cpm.app.entities.ProfessorRepository;
 import com.github.ztmma31.cpm.app.entities.Student;
@@ -20,9 +21,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 public class CurrentUserServiceTest {
-
-    private static final String STUDENT = "ROLE_STUDENT";
-    private static final String PROFESSOR = "ROLE_PROFESSOR";
 
     private final StudentRepository students = mock(StudentRepository.class);
     private final ProfessorRepository professors = mock(ProfessorRepository.class);
@@ -50,8 +48,8 @@ public class CurrentUserServiceTest {
         Student s = student("Max Bui");
         when(students.findByUsername("Max Bui")).thenReturn(Optional.of(s));
 
-        assertThat(service.findStudent(login("Max Bui", "ROLE_STUDENT"))).hasValue(s);
-        assertThat(service.requireStudent(login("Max Bui", "ROLE_STUDENT"))).isSameInstanceAs(s);
+        assertThat(service.findStudent(login("Max Bui", UserType.STUDENT.getInternalName()))).hasValue(s);
+        assertThat(service.requireStudent(login("Max Bui", UserType.STUDENT.getInternalName()))).isSameInstanceAs(s);
     }
 
     @Test
@@ -59,13 +57,13 @@ public class CurrentUserServiceTest {
         Professor p = professor("Abdullah Kadri");
         when(professors.findByUsername("Abdullah Kadri")).thenReturn(Optional.of(p));
 
-        assertThat(service.findProfessor(login("Abdullah Kadri", "ROLE_PROFESSOR"))).hasValue(p);
-        assertThat(service.requireProfessor(login("Abdullah Kadri", "ROLE_PROFESSOR"))).isSameInstanceAs(p);
+        assertThat(service.findProfessor(login("Abdullah Kadri", UserType.PROFESSOR.getInternalName()))).hasValue(p);
+        assertThat(service.requireProfessor(login("Abdullah Kadri", UserType.PROFESSOR.getInternalName()))).isSameInstanceAs(p);
     }
 
     @Test
     void professorCannotBeResolvedAsStudent() {
-        Authentication babak = login("Babak", PROFESSOR);
+        Authentication babak = login("Babak", UserType.PROFESSOR.getInternalName());
 
         assertThat(service.findStudent(babak)).isEmpty();
         assertThrows(AccessDeniedException.class, () -> service.requireStudent(babak));
@@ -74,7 +72,7 @@ public class CurrentUserServiceTest {
 
     @Test
     void studentCannotBeResolvedAsProfessor() {
-        Authentication zaneywaney = login("Zane", STUDENT);
+        Authentication zaneywaney = login("Zane", UserType.STUDENT.getInternalName());
 
         assertThat(service.findProfessor(zaneywaney)).isEmpty();
         assertThrows(AccessDeniedException.class, () -> service.requireProfessor(zaneywaney));
@@ -88,10 +86,10 @@ public class CurrentUserServiceTest {
         when(students.findByUsername("Teddy")).thenReturn(Optional.of(s));
         when(professors.findByUsername("Teddy")).thenReturn(Optional.of(p));
 
-        assertThat(service.findProfessor(login("Teddy", PROFESSOR))).hasValue(p);
-        assertThat(service.findStudent(login("Teddy", PROFESSOR))).isEmpty();
-        assertThat(service.findStudent(login("Teddy", STUDENT))).hasValue(s);
-        assertThat(service.findProfessor(login("Teddy", STUDENT))).isEmpty();
+        assertThat(service.findProfessor(login("Teddy", UserType.PROFESSOR.getInternalName()))).hasValue(p);
+        assertThat(service.findStudent(login("Teddy", UserType.PROFESSOR.getInternalName()))).isEmpty();
+        assertThat(service.findStudent(login("Teddy", UserType.STUDENT.getInternalName()))).hasValue(s);
+        assertThat(service.findProfessor(login("Teddy", UserType.STUDENT.getInternalName()))).isEmpty();
     }
 
     @Test
@@ -99,8 +97,8 @@ public class CurrentUserServiceTest {
         when(students.findByUsername("ghost")).thenReturn(Optional.empty());
         when(professors.findByUsername("ghost")).thenReturn(Optional.empty());
 
-        assertThrows(AccessDeniedException.class, () -> service.requireStudent(login("ghost", STUDENT)));
-        assertThrows(AccessDeniedException.class, () -> service.requireProfessor(login("ghost", PROFESSOR)));
+        assertThrows(AccessDeniedException.class, () -> service.requireStudent(login("ghost", UserType.STUDENT.getInternalName())));
+        assertThrows(AccessDeniedException.class, () -> service.requireProfessor(login("ghost", UserType.PROFESSOR.getInternalName())));
     }
 
     @Test

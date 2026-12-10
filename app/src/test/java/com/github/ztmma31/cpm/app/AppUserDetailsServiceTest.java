@@ -32,7 +32,7 @@ class AppUserDetailsServiceTest {
 
         UserDetails d = service.loadUserByUsername("stud_1");
 
-        assertThat(d.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_STUDENT");
+        assertThat(d.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_" + UserType.STUDENT.getInternalName());
     }
 
     @Test
@@ -45,7 +45,7 @@ class AppUserDetailsServiceTest {
 
         UserDetails d = service.loadUserByUsername("prof_1");
 
-        assertThat(d.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_PROF");
+        assertThat(d.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_" + UserType.PROFESSOR.getInternalName());
     }
 
     @Test

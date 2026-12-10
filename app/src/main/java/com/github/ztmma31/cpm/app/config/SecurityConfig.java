@@ -1,5 +1,6 @@
 package com.github.ztmma31.cpm.app.config;
 
+import com.github.ztmma31.cpm.app.UserType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -18,8 +19,8 @@ public class SecurityConfig {
         http.
             authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/register", "/error", "/css/styles.css").permitAll()
-                .requestMatchers("/professor/**").hasRole("PROF")
-                .requestMatchers("/student/**").hasRole("STUDENT")
+                .requestMatchers("/professor/**").hasRole(UserType.PROFESSOR.getInternalName())
+                .requestMatchers("/student/**").hasRole(UserType.STUDENT.getInternalName())
                 .anyRequest().authenticated())
             .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) -> {
                 logger.warn("SecurityConfig STATUS unauthorized access attempt to {}", request.getRequestURI());
