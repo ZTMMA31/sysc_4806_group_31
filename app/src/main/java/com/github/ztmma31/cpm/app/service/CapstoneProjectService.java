@@ -9,10 +9,22 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
 public class CapstoneProjectService {
+    public enum AcceptApplicationResult{
+        SUCCESS,
+        STUDENT_NOT_APPLIED,
+        PROJECT_FULL
+    }
+
+    public enum RejectApplicationResult
+    {
+        SUCCESS,
+        STUDENT_NOT_APPLIED
+    }
 
     private final CapstoneProjectRepository projectRepository;
     private final ProfessorRepository professorRepository;
@@ -83,6 +95,12 @@ public class CapstoneProjectService {
         }
 
         return project;
+    }
+
+    /// Gets the whole report file
+    @Transactional(readOnly = true)
+    public Optional<ReportFile> getReportFile(Long id, String expectedProfessorUsername) {
+        return Optional.ofNullable(getProject(id, expectedProfessorUsername).getReport());
     }
 
     public CapstoneProject updateProject(
@@ -166,6 +184,49 @@ public class CapstoneProjectService {
 
         student.setProject(null);
         studentRepository.save(student);
+    }
+
+    @Transactional
+    public AcceptApplicationResult acceptStudentApplication(Long projectId, Long studentId, String professorUsername) {
+        CapstoneProject project = getProject(projectId, professorUsername);
+
+        Student student = studentRepository.findById(studentId)
+            .orElseThrow(() -> new NoSuchElementException("Student not found"));
+
+        if (student.getAppliedProject() != project) {
+            return AcceptApplicationResult.STUDENT_NOT_APPLIED;
+        }
+        if (project.getStudents().size() >= project.getMaxStudents()) {
+            return AcceptApplicationResult.PROJECT_FULL;
+        }
+
+        project.addStudent(student);
+        project.getAppliedStudents().remove(student);
+        projectRepository.save(project);
+
+        student.setAppliedProject(null);
+        student.setProject(project);
+        studentRepository.save(student);
+        return AcceptApplicationResult.SUCCESS;
+    }
+
+    @Transactional
+    public RejectApplicationResult rejectStudentApplication(Long projectId, Long studentId, String professorUsername) {
+        CapstoneProject project = getProject(projectId, professorUsername);
+
+        Student student = studentRepository.findById(studentId)
+            .orElseThrow(() -> new NoSuchElementException("Student not found"));
+
+        project.getAppliedStudents().remove(student);
+        projectRepository.save(project);
+
+        if (student.getAppliedProject() != project) {
+            return RejectApplicationResult.STUDENT_NOT_APPLIED;
+        }
+
+        student.setAppliedProject(null);
+        studentRepository.save(student);
+        return RejectApplicationResult.SUCCESS;
     }
 
     private void publishProjectEvent(ProjectEvent projectEvent) {

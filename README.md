@@ -173,23 +173,23 @@ The second milestone focused on expanding application functionality and improvin
 - Improved application logging and corrected database entity relationships.
 - Introduced Lombok to reduce boilerplate code.
 
-## Next Sprint
+### Milestone 3 - Final Demo (December 10, 2026)
 
-The goal for the next sprint will be to complete the project. The items on the to-do list are the following:
+The third milestone focused on completing the missing features to finish the project.
 
-- Implementation of websockets
-- Students submit their reports online by a deadline
-- The 4th year project coordinator can search for students without a project and send them a reminder.
-- Report deadline specified by the 4th year project coordinator and enforced by the system.
-- For the oral presentations, profs and students enter their availability.
-- The 4th year project coordinator can allocate the oral presentations to rooms based on availability. This can be done manually or using a very simple “best effort” algorithm.
-- Complete basic professor actions: **[Issue #57](https://github.com/ZTMMA31/sysc_4806_group_31/issues/57)**
-- Complete basic student actions: **[Issue #54](https://github.com/ZTMMA31/sysc_4806_group_31/issues/54)**
-- Professors can define project restrictions (program capacity): **[Issue #59](https://github.com/ZTMMA31/sysc_4806_group_31/issues/59)**
-- Professors can archive/unarchive projects: **[Issue #58](https://github.com/ZTMMA31/sysc_4806_group_31/issues/58)**
-- Clean up the backend code: some cleanup needs to be done to tests and the code structure to ensure consistency.
-- Add role ENUM for Student and Professor: **[Issue #66](https://github.com/ZTMMA31/sysc_4806_group_31/issues/66)**
-- Complete and clean up the frontend: **[Issue #62](https://github.com/ZTMMA31/sysc_4806_group_31/issues/62)**
+- Implementation of websockets: the project search page now has live updates for students.
+- Students can submit their reports online before the deadline set by the project coordinator.
+- 4th year project coordinators can now register and sign in.
+- 4th year project coordinators can search for students without a project and send them a reminder.
+- Professors and students can enter their availability for oral presentations.
+- 4th year projects coordinator can manually allocate oral presentations to rooms.
+- Professors can define program restrictions for projects.
+- Professors can archive/unarchive projects.
+- Student and professor classes refactored as subclasses of User.
+- Completion of the frontend.
+- Students can apply for projects rather than joining directly.
+- Professors can accept or deny student applications.
+- More integration tests were added in general.
 
 ## Authors
 - Amber Skinner
