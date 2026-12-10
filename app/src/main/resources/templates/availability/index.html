@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Availability</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<h1>My Availability</h1>
+
+<a class="button" th:href="@{/home}">
+    Home
+</a>
+
+<h2>Add Availability</h2>
+
+<form th:action="@{/availability}" method="post">
+
+    <label for="dayOfWeek">Day:</label>
+
+    <select id="dayOfWeek" name="dayOfWeek" required>
+        <option value="MONDAY">Monday</option>
+        <option value="TUESDAY">Tuesday</option>
+        <option value="WEDNESDAY">Wednesday</option>
+        <option value="THURSDAY">Thursday</option>
+        <option value="FRIDAY">Friday</option>
+        <option value="SATURDAY">Saturday</option>
+        <option value="SUNDAY">Sunday</option>
+    </select>
+
+    <label for="startTime">Time:</label>
+
+    <input type="time"
+           id="startTime"
+           name="startTime"
+           min="08:00"
+           max="21:30"
+           step="1800"
+           required>
+
+    <button class="button" type="submit">
+        Add Availability
+    </button>
+
+</form>
+
+<h2>Current Availability</h2>
+
+<p th:if="${#lists.isEmpty(availability)}">
+    No availability has been added.
+</p>
+
+<table th:unless="${#lists.isEmpty(availability)}">
+    <thead>
+    <tr>
+        <th>Day</th>
+        <th>Start Time</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="slot : ${availability}">
+        <td th:text="${slot.dayOfWeek}"></td>
+        <td th:text="${slot.startTime}"></td>
+        <td>
+            <form th:action="@{/availability/{id}/delete(id=${slot.id})}"
+                  method="post">
+                <button class="button danger" type="submit">
+                    Remove
+                </button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
