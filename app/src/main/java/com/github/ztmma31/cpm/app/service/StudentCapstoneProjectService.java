@@ -48,7 +48,7 @@ public class StudentCapstoneProjectService {
         return projectRepository.findAllByAllowedProgramsContains(program);
     }
 
-    /// Registers the student to the project if they meet its program and capacity requirements
+    /// Applies the student to the project if they meet its program and capacity requirements
     ///
     /// @throws NoSuchElementException if the student or project does not exist
     @Transactional // Force this to be all one transaction to avoid race conditions. This is enough because we are on SQLite with a connection pool of 1 so there is only ever one transaction open at once.
@@ -74,8 +74,15 @@ public class StudentCapstoneProjectService {
             return JoinResult.PROJECT_FULL;
         }
 
-        student.setProject(project);
+        CapstoneProject oldApplication = student.getAppliedProject();
+        if (oldApplication != null) {
+            oldApplication.getAppliedStudents().remove(student);
+            projectRepository.save(oldApplication);
+        }
+        student.setAppliedProject(project);
+        project.getAppliedStudents().add(student);
         studentRepository.save(student);
+        projectRepository.save(project);
         return JoinResult.JOINED;
     }
 }
