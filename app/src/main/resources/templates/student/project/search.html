@@ -8,72 +8,78 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<h1>Project Search</h1>
-
-<a class="button" th:href="@{/home}">
-    Home
-</a>
-<a class="button" th:href="@{/student/project}">
-    My Project
-</a>
-
-<!-- Some possible statuses at the top of the page  -->
-<p id="empty-project-list"
-   th:hidden="${!#lists.isEmpty(projects)}">
-    There are no available projects.
-</p>
-<p th:if="${project != null}">You are already registered in a project.</p>
-
-<div id="project-list">
-
-    <!-- For each available project -->
-    <section th:each="availableProject : ${projects}"
-             th:id="|project-${availableProject.id}|"
-             th:if="${!availableProject.archived}">
-
-        <!-- Information -->
-        <h2 class="project-title"
-            th:text="${availableProject.title}">Project Title</h2>
-
-        <p class="project-description"
-           th:text="${availableProject.description}">Project Description</p>
-
-        <p>
-            Professor:
-            <span class="project-professor"
-                  th:text="${availableProject.professor.username}">Professor</span>
-        </p>
-
-        <!-- Join button -->
-        <form th:if="${project == null}"
-              th:action="@{/student/project/search/{id}/join(id=${availableProject.id})}"
-              method="post">
-            <button class="button" type="submit">Join Project</button>
-        </form>
-    </section>
-
+<div class="title_block">
+    <h1>Project Search</h1>
 </div>
 
-<template id="project-template">
-    <section>
+<div class="main">
+    <div class="content-area">
+        <a class="button" th:href="@{/home}">
+            Home
+        </a>
+        <a class="button" th:href="@{/student/project}">
+            My Project
+        </a>
 
-        <!-- Information -->
-        <h2 class="project-title"></h2>
-        <p class="project-description"></p>
-        <p>
-            Professor:
-            <span class="project-professor"></span>
+        <!-- Some possible statuses at the top of the page  -->
+        <p id="empty-project-list"
+        th:hidden="${!#lists.isEmpty(projects)}">
+            There are no available projects.
         </p>
+        <p th:if="${project != null}">You are already registered in a project.</p>
 
-        <!-- Join button -->
-        <form th:if="${project == null}"
-              th:action="@{/student/project/search/0/join}"
-              method="post">
-            <button class="button" type="submit">Join Project</button>
-        </form>
+        <div id="project-list">
 
-    </section>
-</template>
+            <!-- For each available project -->
+            <section th:each="availableProject : ${projects}"
+                    th:id="|project-${availableProject.id}|"
+                    th:if="${!availableProject.archived}">
+
+                <!-- Information -->
+                <h2 class="project-title"
+                    th:text="${availableProject.title}">Project Title</h2>
+
+                <p class="project-description"
+                th:text="${availableProject.description}">Project Description</p>
+
+                <p>
+                    Professor:
+                    <span class="project-professor"
+                        th:text="${availableProject.professor.username}">Professor</span>
+                </p>
+
+                <!-- Join button -->
+                <form th:if="${project == null}"
+                    th:action="@{/student/project/search/{id}/join(id=${availableProject.id})}"
+                    method="post">
+                    <button class="button" type="submit">Join Project</button>
+                </form>
+            </section>
+
+        </div>
+
+        <template id="project-template">
+            <section>
+
+                <!-- Information -->
+                <h2 class="project-title"></h2>
+                <p class="project-description"></p>
+                <p>
+                    Professor:
+                    <span class="project-professor"></span>
+                </p>
+
+                <!-- Join button -->
+                <form th:if="${project == null}"
+                    th:action="@{/student/project/search/0/join}"
+                    method="post">
+                    <button class="button" type="submit">Join Project</button>
+                </form>
+
+            </section>
+        </template>
+    </div>
+</div>
 
 </body>
 </html>

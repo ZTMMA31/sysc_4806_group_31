@@ -8,35 +8,51 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<div id="no-registered-project-msg"
-     th:hidden="${project != null}">
-    You are not registered in a project.
-</div>
+
+    <div id="no-registered-project-msg"
+        th:hidden="${project != null}">
+        <p>
+            You are not registered in a project.
+        </p>
+    </div>
+
 
 <div th:unless="${project == null}"
-     th:id="|project-${project.id}|">
-
-    <h1 class="project-title"
-        th:text="${project.title}">Project Title</h1>
-
-    <h2>Status</h2>
-    <p>Registered</p>
-
-    <h2>Description</h2>
-    <p class="project-description"
-       th:text="${project.description}"></p>
-
-    <h2>Professor</h2>
-    <p class="project-professor"
-       th:text="${project.professor.username}"></p>
+    th:id="|project-${project.id}|">
+        <div class="title_block">
+            <h1 class="project-title"
+                th:text="${project.title}">Project Title</h1>
+        </div>
 </div>
 
-<a class="button" th:href="@{/home}">
-    Home
-</a>
+<div class="main">
+    <div class="content-area">
+        <div th:unless="${project == null}"
+            th:id="|project-${project.id}|">
+            <h2>Status</h2>
+            <p>Registered</p>
 
-<a class="button" th:href="@{/student/project/search}">
-    Project Search
-</a>
+            <h2>Description</h2>
+            <p class="project-description"
+            th:text="${project.description}"></p>
+
+            <h2>Professor</h2>
+            <p class="project-professor"
+            th:text="${project.professor.username}"></p>
+            <a class="button" th:href="@{/home}">
+                Home
+            </a>
+
+            <a class="button" th:href="@{/student/project/search}">
+                Project Search
+            </a>
+        </div>
+    </div>
+</div>
+
+
+
+</div>
+
 </body>
 </html>

@@ -3,19 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <title>My Reminders</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<h1>My Reminders</h1>
-<a th:href="@{/home}">Home</a>
-<a th:href="@{/student/project/search}">Project Search</a>
+<div class="title_block">
+    <h1>
+        My Reminders
+    </h1>
+</div>
+<div class="main">
+    <div class="content-area">
+        <a class="button" th:href="@{/home}">Home</a>
 
-<p th:if="${#lists.isEmpty(reminders)}">You have no reminders.</p>
+        <a class="button" th:href="@{/student/project/search}">Project Search</a>
 
-<ul th:unless="${#lists.isEmpty(reminders)}">
-    <li th:each="reminder: ${reminders}">
-        <strong th:text="${#temporals.format(reminder.sentAt, 'yyyy-MM-dd HH:mm')}">date</strong>
-        <span th:text="${reminder.message}">message</span>
-    </li>
-</ul>
+        <p th:if="${#lists.isEmpty(reminders)}">You have no reminders.</p>
+
+        <ul th:unless="${#lists.isEmpty(reminders)}">
+            <li th:each="reminder: ${reminders}">
+                <strong th:text="${#temporals.format(reminder.sentAt, 'yyyy-MM-dd HH:mm')}">date</strong>
+                <span th:text="${reminder.message}">message</span>
+            </li>
+        </ul>
+    </div>
+</div>
+
 </body>
 </html>

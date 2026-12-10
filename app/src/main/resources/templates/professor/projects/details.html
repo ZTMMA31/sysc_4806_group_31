@@ -6,74 +6,81 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-    <h1 th:text="${project.title}">
-        Project Title
-    </h1>
-    <h2>
-        Description
-    </h2>
-    <p th:text="${project.description}"></p>
+    <div class="title_block">
+        <h1 th:text="${project.title}">
+            Project Title
+        </h1>
+    </div>
+    <div class="main">
+        <div class="content-area">
+            <h2>
+                Description
+            </h2>
+            <p th:text="${project.description}"></p>
 
-    <h2>
-        Details
-    </h2>
-    <p th:text="|Professor: ${project.professor.username}|">Professor Name</p>
-    <p th:text="|Max Number of Students: ${project.getMaxStudents()}|">5</p>
-    <h3>Allowed Programs</h3>
-    <ul>
-        <li th:each="program : ${project.getAllowedPrograms()}" th:text="${program.getDisplayName()}">Program</li>
-    </ul>
+            <h2>
+                Details
+            </h2>
+            <p th:text="|Professor: ${project.professor.username}|">Professor Name</p>
+            <p th:text="|Max Number of Students: ${project.getMaxStudents()}|">5</p>
+            <h3>Allowed Programs</h3>
+            <ul>
+                <li class="label_text" th:each="program : ${project.getAllowedPrograms()}" th:text="${program.getDisplayName()}">Program</li>
+            </ul>
 
-    <h2>
-        Students
-    </h2>
-    <p th:if="${#lists.isEmpty(project.students)}">
-        No students are currently enrolled in this project.
-    </p>
+            <h2>
+                Students
+            </h2>
+            <p th:if="${#lists.isEmpty(project.students)}">
+                No students are currently enrolled in this project.
+            </p>
 
-    <table th:if="${#lists.isEmpty(project.students)} == false">
-        <tr>
-            <th>
-                Student ID
-            </th>
-            <th>
-                Username
-            </th>
-            <th>
-                Remove
-            </th>
-        </tr>
-        <tr th:each="student : ${project.students}">
-            <td th:text="${student.id}"></td>
-            <td th:text="${student.username}"></td>
-            <td>
-                <form th:action="@{/professor/projects/{projectId}/students/{studentId}/remove(projectId=${project.id}, studentId=${student.id})}"
-                    method="post"
-                    onsubmit="return confirm('Remove this student from the project?');">
-                    <button class="button danger" type="submit">
+            <table th:if="${#lists.isEmpty(project.students)} == false">
+                <tr>
+                    <th class="label_text">
+                        Student ID
+                    </th>
+                    <th class="label_text" >
+                        Username
+                    </th>
+                    <th class="label_text">
                         Remove
-                    </button>
-                </form>
-            </td>
-        </tr>
-    </table>
-    <h2>
-        Actions
-    </h2>
-    <a class="button" th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
-        Edit Project
-    </a>
-    <br><br>
-    <form th:action="@{/professor/projects/{id}/delete(id=${project.id})}"
-        method="post"
-        onsubmit="return confirm('Delete this project?');">
-        <button class="button danger" type="submit">
-            Delete Project
-        </button>
-    </form>
-    <br>
-    <a class="button" th:href="@{/professor/projects}">
-        Back to Projects
-    </a>
+                    </th>
+                </tr>
+                <tr th:each="student : ${project.students}">
+                    <td class="label_text" th:text="${student.id}"></td>
+                    <td class="label_text" th:text="${student.username}"></td>
+                    <td>
+                        <form th:action="@{/professor/projects/{projectId}/students/{studentId}/remove(projectId=${project.id}, studentId=${student.id})}"
+                            method="post"
+                            onsubmit="return confirm('Remove this student from the project?');">
+                            <button class="button danger" type="submit">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+            <h2>
+                Actions
+            </h2>
+            <a class="button" th:href="@{/professor/projects/{id}/edit(id=${project.id})}">
+                Edit Project
+            </a>
+            <br><br>
+            <form th:action="@{/professor/projects/{id}/delete(id=${project.id})}"
+                method="post"
+                onsubmit="return confirm('Delete this project?');">
+                <button class="button danger" type="submit">
+                    Delete Project
+                </button>
+            </form>
+            <br>
+            <a class="button" th:href="@{/professor/projects}">
+                Back to Projects
+            </a>
+        </div>
+    </div>
+    
 </body>
 </html>
