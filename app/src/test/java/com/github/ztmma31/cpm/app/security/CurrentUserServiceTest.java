@@ -28,7 +28,7 @@ public class CurrentUserServiceTest {
 
     private static Authentication login(String username, String role) {
         return new UsernamePasswordAuthenticationToken(
-            username, null, List.of(new SimpleGrantedAuthority(role)));
+            username, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
     }
 
     private static Student student(String username) {
@@ -87,9 +87,10 @@ public class CurrentUserServiceTest {
         when(professors.findByUsername("Teddy")).thenReturn(Optional.of(p));
 
         assertThat(service.findProfessor(login("Teddy", UserType.PROFESSOR.getInternalName()))).hasValue(p);
-        assertThat(service.findStudent(login("Teddy", UserType.PROFESSOR.getInternalName()))).isEmpty();
         assertThat(service.findStudent(login("Teddy", UserType.STUDENT.getInternalName()))).hasValue(s);
+
         assertThat(service.findProfessor(login("Teddy", UserType.STUDENT.getInternalName()))).isEmpty();
+        assertThat(service.findStudent(login("Teddy", UserType.PROFESSOR.getInternalName()))).isEmpty();
     }
 
     @Test

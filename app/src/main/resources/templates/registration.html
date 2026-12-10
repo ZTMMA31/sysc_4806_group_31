@@ -12,7 +12,7 @@
     <form th:action="@{/register}"
         th:object="${registrationForm}"
         method="post">
-
+        <!--/* No support for names yet
         <div>
             <label for="user-type">
                 User Type
@@ -24,8 +24,7 @@
                 </option>
             </select>
         </div>
-        <br>
-
+        */-->
         <div>
             <label for="username">
                 Username
@@ -39,7 +38,6 @@
                th:errors="*{username}" role="alert"></p>
         </div>
         <br>
-
         <div>
             <label for="password">
                 Password
@@ -66,7 +64,16 @@
             </select>
         </div>
         <br>
+        <div>
+            <label for="userType">Register as:</label>
 
+            <select id="userType" th:field="*{userType}">
+                <option value="STUDENT">Student</option>
+                <option value="PROFESSOR">Professor</option>
+                <option value="COORDINATOR">Coordinator</option>
+            </select>
+        </div>
+        <br>
         <button class="button" type="submit">
             Register
         </button>
@@ -74,7 +81,7 @@
 </body>
 
 <script>
-    const userTypeSelection = document.getElementById('user-type');
+    const userTypeSelection = document.getElementById('userType');
     const target = document.getElementById('program-selection-field');
 
     // Hide the program selection field if not a student

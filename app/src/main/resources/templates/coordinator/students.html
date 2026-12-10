@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Students without a project</title>
+</head>
+<body>
+<h1>Students without a project</h1>
+<a th:href="@{/home}">Home</a>
+
+<p th:if="${status}" th:text="${status}"></p>
+<p th:if="${error}" th:text="${error}"></p>
+
+<form th:action="@{/coordinator/students}" method="get">
+    <label>Search by username
+        <input type="text" name="query" th:value="${query}">
+    </label>
+    <button type="submit">Search</button>
+</form>
+
+<table th:unless="${#lists.isEmpty(students)}">
+    <thead>
+    <tr>
+        <th>Username</th>
+        <th>Applied to</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="student : ${students}">
+        <td th:text="${student.username}">student</td>
+        <td th:text="${student.appliedProject != null ? student.appliedProject.title : '-'}">-</td>
+        <td>
+            <form th:action="@{/coordinator/students/{id}/remind(id=${student.id})}" method="post">
+                <input type="hidden" name="query" th:value="${query}">
+                <button type="submit">Send reminder</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<form th:unless="${#lists.isEmpty(students)}"
+      th:action="@{/coordinator/students/remind-all}" method="post">
+    <input type="hidden" name="query" th:value="${query}">
+    <button type="submit">Remind all listed students</button>
+</form>
+</body>
+</html>
